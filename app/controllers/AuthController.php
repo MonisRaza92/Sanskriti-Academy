@@ -169,7 +169,7 @@ class AuthController
 
           $message = "Welcome to Sunskriti Academy, Your OTP for signup is $otp. Do not share it with anyone.";
 
-          $smsResponse = $authModel->sendSms($number, $message);
+          $smsResponse = $authModel->sendSms($number, $otp, $message);
 
           // Debugging SMS API Response
           error_log("SMS Response: " . $smsResponse);

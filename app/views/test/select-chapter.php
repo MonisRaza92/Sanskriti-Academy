@@ -18,7 +18,7 @@
         <div class="row">
             <?php foreach ($chapters as $chapter): ?>
                 <div class="col-md-4 mb-1 mt-4">
-                    <a href="?url=startTest&class=<?php echo $class; ?>&test_name=<?php echo $test_name; ?>&subject=<?php echo $subject; ?>&chapter=<?php echo $chapter['chapter']; ?>" style="text-decoration: none;">
+                    <a href="?url=startTest&class=<?php echo $class; ?>&test_name=<?php echo $test_name; ?>&subject=<?php echo $subject; ?>&chapter=<?php echo $chapter['chapter']; ?>&test_id=<?php echo $test_id; ?>" style="text-decoration: none;">
                         <div class="card border-2 rounded-2 h-100">
                             <div class="card-body d-flex flex-column align-items-center justify-content-center">
                                 <i class="fas fa-certificate fa-3x mb-3" style="color:#920000;"></i>

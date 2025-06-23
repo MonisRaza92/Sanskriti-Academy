@@ -35,6 +35,7 @@ $routes = [
     'deleteUser' => 'AuthController@deleteUser',
     'updateUser' => 'AuthController@updateUser',
     'adminUsers' => 'AdminController@adminUsers',
+    'export-users-csv' => 'AdminController@exportUsersToCSV',
     'adminCourses' => 'AdminController@adminCourses',
     'admin/showCourses' => 'AuthController@showCourses',
     'adminTests' => 'AdminController@adminTests',

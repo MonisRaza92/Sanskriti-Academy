@@ -79,12 +79,16 @@ class HomeController
         $class = $_GET['class'] ?? null;
         $subject = $_GET['subject'] ?? null;
         $test_name = $_GET['test_name'] ?? null;
+        $test_id = $_GET['test_id'] ?? null;
         if (!$class || !$subject || !$test_name) {
             echo "<p>Please select a class, subject, and test first.</p>";
             return;
         }
         $testModel = new TestModel();
         $chapters = $testModel->getChapterBySubjectAndTestName($class, $subject, $test_name);
+        $test_idRow = $testModel->getTestIdByClassTestNameAndSubject($class, $test_name, $subject) ?? null;
+        $test_id = $test_idRow['id'] ?? 0;
+
         if (!$chapters) {
             echo "<p>No chapter available for this class, subject, and test.</p>";
             return;
@@ -98,56 +102,53 @@ class HomeController
             exit();
         }
 
-        // USE SESSION INSTEAD OF GET
+        // Session set karna GET se (pehli baar)
         if (!isset($_SESSION['class']) || !isset($_SESSION['subject'])) {
             $_SESSION['class'] = $_GET['class'];
             $_SESSION['subject'] = $_GET['subject'];
-            $_SESSION['test_name'] = $_GET['test_name'];
-            $_SESSION['chapter'] = $_GET['chapter'];
         }
+        $_SESSION['test_name'] = $_GET['test_name'];
+        $_SESSION['chapter'] = $_GET['chapter'];
+        $_SESSION['test_id'] = $_GET['test_id'];
 
-        $user_id = $_SESSION['user_id'];
-        $class = $_SESSION['class'];
-        $subject = $_SESSION['subject'];
-        $test_name = $_SESSION['test_name'];
-        $chapter = $_SESSION['chapter'];
-        
-        
-        if (!$class || !$subject || !$test_name || !$chapter) {
+        $user_id    = $_SESSION['user_id'];
+        $class      = $_SESSION['class'];
+        $subject    = $_SESSION['subject'];
+        $test_name  = $_SESSION['test_name'];
+        $chapter    = $_SESSION['chapter'];
+        $test_id    = $_SESSION['test_id'];
+
+        if (!$class || !$subject || !$test_name || !$chapter || !$test_id) {
             echo "<p>Please select a class, subject, test, and chapter first.</p>";
             return;
         }
 
-
         $testModel = new TestModel();
-        $test_idRow = $testModel->getTestIdByClassTestNameSubjectAndChapter($class, $test_name, $subject, $chapter);
-        $test_id = $test_idRow['id'] ?? 0;
 
-        if (!$test_id) {
-            echo "<p>Test not found for the selected class and subject.</p>";
-            return;
-        }
+        // ✅ Get next unanswered question for this user & test
+        $nextQuestion = $testModel->getNextQuestion($test_id, $user_id);
 
-        $question = $testModel->getQuestionByChapterSubjectTestNameAndClass($user_id, $test_id, $class, $subject, $chapter);
-
-        if ($question) {
+        if ($nextQuestion) {
+            // Question available — show it
+            $question = $nextQuestion;
             $data['question'] = $question;
             $data['test_id'] = $test_id;
             require_once __DIR__ . '/../views/test/start-test.php';
         } else {
+            // All questions done — show result
             $result = $testModel->getResult($user_id, $test_id);
             $data['result'] = $result;
-            $testResults = [];
 
-            if ($test_id !== null) {
-                $testResults = $testModel->getResultsByTestId($test_id);
-            }
+            $testResults = $testModel->getResultsByTestId($test_id);
             $studentAnswers = $testModel->getStudentAnswers($user_id, $test_id);
-            $questions = $testModel->getQuestionByQuestionId($test_idRow['id']);
-            $allQuestions = $testModel->getAllQuestionsByTestId($test_idRow['id']);
+            $questions = $testModel->getQuestionByQuestionId($test_id);
+            $allQuestions = $testModel->getAllQuestionsByTestId($test_id);
+            $testData = $testModel->getClassTestNameSubjectAndChapterByTestId($test_id);
+
             require_once __DIR__ . '/../views/test/result.php';
         }
     }
+
 
 
 

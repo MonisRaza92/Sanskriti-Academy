@@ -89,8 +89,8 @@ if (isset($tests) && count($tests) > 0): ?>
                 <li class="list-group-item d-flex justify-content-between align-items-start flex-wrap mb-2">
                     <div class="ms-2 me-auto">
                         <div><strong>Test ID: <?= htmlspecialchars($test['id']) ?></strong></div>
-                        <div>Class: <?= htmlspecialchars($test['class']) ?></div>
-                        <div>Test Name: <?= htmlspecialchars($test['test_name']) ?></div>
+                        <div><strong> Class: </strong><?= htmlspecialchars($test['class']) ?> &nbsp; <strong> Subject: </strong> <?= htmlspecialchars($test['subject']) ?></div>
+                        <div><strong>Test Name: </strong><?= htmlspecialchars($test['test_name']) ?></div>
                     </div>
                     <div class="btn-group" role="group">
                         <form method="post" action="updateTestStatus" class="d-inline" onsubmit="return confirmUpdate();">

@@ -69,41 +69,39 @@ class TestModel
         $stmt->execute([$class, $subject, $test_name]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    public function getTestIdByClassTestNameAndSubject($class, $test_name, $subject)
+    {
+        $stmt = $this->conn->prepare("SELECT id FROM tests WHERE class = ? AND test_name = ? AND subject = ?");
+        $stmt->execute([$class, $test_name, $subject]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
     public function getTestIdByClassTestNameSubjectAndChapter($class, $test_name, $subject, $chapter)
     {
         $stmt = $this->conn->prepare("SELECT id FROM tests WHERE class = ? AND test_name = ? AND subject = ? AND chapter = ?");
         $stmt->execute([$class, $test_name, $subject, $chapter]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
-
-    public function getQuestionByChapterSubjectTestNameAndClass($user_id, $test_id, $class, $subject, $chapter)
+    public function getClassTestNameSubjectAndChapterByTestId($test_id)
     {
-        if (is_array($chapter)) {
-            $chapter = implode(',', $chapter); // Now it's string
-        }
-        $stmt = $this->conn->prepare("
-            SELECT q.* 
-            FROM questions q
-            JOIN tests t ON q.test_id = t.id
-            WHERE t.class = ? AND t.subject = ? AND t.chapter = ?
-                AND q.id NOT IN (
-                    SELECT question_id FROM student_answers 
-                    WHERE user_id = ? AND test_id = ?
-                )
-            ORDER BY q.id ASC
-            LIMIT 1
-        ");
-        $stmt->execute([$class, $subject, $chapter, $user_id, $test_id]);
+        $stmt = $this->conn->prepare("SELECT class, test_name, subject, chapter FROM tests WHERE id = ?");
+        $stmt->execute([$test_id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function getNextQuestion($user_id, $test_id, $class, $subject, $chapter)
+    public function getQuestionByTestId($test_id)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM questions WHERE test_id = ? LIMIT 1");
+        $stmt->execute([$test_id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+
+    public function getNextQuestion($test_id, $user_id)
     {
         $stmt = $this->conn->prepare("
             SELECT q.* 
             FROM questions q
-            JOIN tests t ON q.test_id = t.id
-            WHERE t.class = ? AND t.subject = ? AND t.chapter = ?
+            WHERE q.test_id = ?
               AND q.id NOT IN (
                   SELECT question_id FROM student_answers 
                   WHERE user_id = ? AND test_id = ?
@@ -111,7 +109,7 @@ class TestModel
             ORDER BY q.id ASC
             LIMIT 1
         ");
-        $stmt->execute([$class, $subject, $chapter, $user_id, $test_id]);
+        $stmt->execute([$test_id, $user_id, $test_id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -143,9 +141,9 @@ class TestModel
 
     public function getAnswer($user_id, $test_id, $question_id)
     {
-        $stmt = $this->conn->prepare("SELECT selected_option FROM student_answers WHERE user_id=? AND test_id=? AND question_id=?");
+        $stmt = $this->conn->prepare("SELECT * FROM student_answers WHERE user_id = ? AND test_id = ? AND question_id = ?");
         $stmt->execute([$user_id, $test_id, $question_id]);
-        return $stmt->fetchColumn();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
         public function getStudentAnswers($user_id, $test_id)
         {

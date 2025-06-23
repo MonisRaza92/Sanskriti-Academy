@@ -130,4 +130,30 @@ class AdminController
         header("Location: ?url=adminEvents");
         exit;
     }
+    public function exportUsersToCSV()
+    {
+        $userModel = new AuthModel();
+        $users = $userModel->getAllUsersData(); // saare users ka data
+    
+        // Set headers for CSV file
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="users_data.csv"');
+    
+        $output = fopen('php://output', 'w');
+    
+        // Agar data hai to header row print karo
+        if (!empty($users)) {
+            // First row ke headers (column names)
+            fputcsv($output, array_keys($users[0]));
+    
+            // Har user ka row
+            foreach ($users as $user) {
+                fputcsv($output, $user);
+            }
+        }
+    
+        fclose($output);
+        exit;
+    }
+    
 }

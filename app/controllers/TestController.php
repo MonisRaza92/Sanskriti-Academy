@@ -120,55 +120,34 @@ class TestController
             $test_id = $_POST['test_id'] ?? 0;
             $question_id = $_POST['question_id'] ?? 0;
             $selected_option = $_POST['option'] ?? null;
-            $chapter = $_SESSION['chapter'] ?? null;
-            $class = $_SESSION['class'] ?? null;
-            $subject = $_SESSION['subject'] ?? null;
-            $test_name = $_SESSION['test_name'] ?? null;
 
-            // Validate test_id and question_id
-            if (empty($test_id) || $test_id == 0 || !is_numeric($test_id)) {
-                die("Error: Invalid test ID.");
+            if (empty($test_id) || empty($question_id) || $selected_option === null) {
+                die("Error: Required data missing.");
             }
 
-            if (empty($question_id) || $question_id == 0 || !is_numeric($question_id)) {
-                die("Error: Invalid question ID.");
-            }
-
-            if ($selected_option === null) {
-                die("Error: No option selected.");
-            }
-
-            // Get question & check correct option
             $questionModel = new TestModel();
             $question = $questionModel->getQuestionById($question_id);
 
-            if (!$question) {
-                die("Error: Question not found.");
-            }
+            if (!$question) die("Error: Question not found.");
 
             $correct_option = $question['correct_option'];
-
             $is_correct = ($selected_option == $correct_option) ? 1 : 0;
 
-            // Check if answer already given
-            $answerModel = new TestModel();
-            $existingAnswer = $answerModel->getAnswer($user_id, $test_id, $question_id);
+            // Check if already answered
+            $existingAnswer = $questionModel->getAnswer($user_id, $test_id, $question_id);
 
             if (!$existingAnswer) {
-                // Insert only if not answered before
-                $answerModel->insertAnswer($user_id, $test_id, $question_id, $selected_option, $is_correct);
+                $questionModel->insertAnswer($user_id, $test_id, $question_id, $selected_option, $is_correct);
             }
 
-            // Get next question
-            $nextQuestion = $questionModel->getNextQuestion($user_id, $test_id, $class, $subject, $chapter ?? null);
+            // Get next question properly
+            $nextQuestion = $questionModel->getNextQuestion($test_id, $user_id); // Final Fixed
 
             if ($nextQuestion) {
-                // Next question available — show next
-                header('Location: startTest?class=' . $class . '&subject=' . $subject . '&chapter=' . $chapter . '&test_name=' . $test_name . '&question_id=' . $nextQuestion['id'] . '&test_id=' . $test_id);
+                header('Location: ?url=startTest&class=' . $_SESSION['class'] . '&subject=' . $_SESSION['subject'] . '&chapter=' . $_SESSION['chapter'] . '&test_name=' . $_SESSION['test_name'] . '&question_id=' . $nextQuestion['id'] . '&test_id=' . $test_id);
                 exit;
             } else {
-                // All done — show result
-                header('Location: result&test_id=' . $test_id);
+                header('Location: ?url=result&test_id=' . $test_id);
                 exit;
             }
         }

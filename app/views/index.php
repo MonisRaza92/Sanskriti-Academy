@@ -5,7 +5,7 @@
      <meta http-equiv="content-type" content="text/html; charset=utf-8" />
      <meta name="viewport" content="width=device-width, initial-scale=1.0">
      <?php include __DIR__ . '/partials/header-links.php'; ?>
-     <title>SANSKRITI ACADEMY - Delhi's Best Coaching Academy</title>
+     <title>Sanskriti Academy - Delhi's Best Coaching Academy</title>
 </head>
 
 <body>

@@ -56,18 +56,17 @@ class AuthModel
     }
 
     // Real Fast2SMS Integration
-    public function sendSms($number, $otp)
+    public function sendSms($number, $otp, $message)
     {
-        $apiKey = 'YOUR_FAST2SMS_API_KEY'; // ✅ Apni real API key yahan lagao
-        $template_id = 'YOUR_TEMPLATE_ID'; // ✅ Fast2SMS me approved template ID
+        $apiKey = 'YcP2GKjVBdSUA97hC6XNyZMu4mkHib0Jo3O8ErnpFDtRxlsfLIBX1VEf3gxmLaiFu86nT5jPo9SsYyzr'; // ✅ Apni real API key yahan lagao
         $url = "https://www.fast2sms.com/dev/bulkV2";
 
         $fields = array(
             "variables_values" => $otp,
             "route" => "otp",
             "numbers" => $number,
-            "sender_id" => "YOUR_SENDER_ID", // Optional but recommended
-            "message" => $template_id
+            "sender_id" => "FSTSMS", // Optional but recommended
+            "message" => $message,
         );
 
         $curl = curl_init();
@@ -155,6 +154,12 @@ class AuthModel
     public function getAllUsers()
     {
         $stmt = $this->conn->prepare("SELECT * FROM users WHERE role != 'admin' ORDER BY id DESC");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function getAllUsersData()
+    {
+        $stmt = $this->conn->prepare("SELECT name, email, number, city, class, course AS subject, dob, created_at FROM users ORDER BY id DESC");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

@@ -31,8 +31,8 @@
             <li class="<?= $currentPage == 'adminResults' ? 'active-li' : '' ?>">
                 <a href="?url=adminResults"><i class="fa-solid fa-chart-line"></i> Results</a>
             </li>
-            <li class="<?= $currentPage == 'adminDiscount' ? 'active-li' : '' ?>">
-                <a href="?url=adminDiscount"><i class="fa-solid fa-percent"></i> Discount</a>
+            <li class="<?= $currentPage == 'export-users-xml' ? 'active-li' : '' ?>">
+                <a href="?url=export-users-csv"><i class="fa-solid fa-file-csv"></i> Export Users</a>
             </li>
             <li class="<?= $currentPage == 'adminSettings' ? 'active-li' : '' ?>">
                 <a href="?url=adminSettings"><i class="fa-solid fa-gears"></i> Settings</a>

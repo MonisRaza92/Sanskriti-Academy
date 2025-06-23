@@ -95,16 +95,16 @@
                                 <strong>Student Name:</strong> <?= htmlspecialchars($testResults[0]['name']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Class:</strong> <?= htmlspecialchars($_SESSION['class']) ?>
+                                <strong>Class:</strong> <?= htmlspecialchars($testData['class']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Test Name:</strong> <?= htmlspecialchars($_SESSION['test_name']) ?>
+                                <strong>Test Name:</strong> <?= htmlspecialchars($testData['test_name']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Subject:</strong> <?= htmlspecialchars($_SESSION['subject']) ?>
+                                <strong>Subject:</strong> <?= htmlspecialchars($testData['subject']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Chapter:</strong> <?= htmlspecialchars($_SESSION['chapter']) ?>
+                                <strong>Chapter:</strong> <?= htmlspecialchars($testData['chapter']) ?>
                             </li>
                             <li class="list-group-item">
                                 <strong>Total Questions:</strong> <?= htmlspecialchars($testResults[0]['total_questions']) ?>
@@ -150,7 +150,7 @@
     </style>
 
     <div class="container mt-5">
-        <h4 class="text-uppercase rounded bg-secondary-subtle py-1 pb-2 ps-3">Your Test Result</h4>
+        <h4 class="text-uppercase rounded bg-secondary-subtle py-2 ps-3">Your Test Result</h4>
         <div class="mt-4">
             <ul class="list-unstyled position-relative" style="display: flex; gap:20px;">
                 <li>
@@ -222,10 +222,12 @@
                         </td>
                         <td>
                             <?php
-                            // answer field null hai, to correct option ka text dikhayenge:
-                            $correctOptionNumber = $question['correct_option'];
-                            $correctOptionText = $question['option' . $correctOptionNumber];
-                            echo htmlspecialchars($correctOptionText);
+                            // Show answer explanation if available, else show fallback message
+                            if (!empty($question['answer'])) {
+                                echo htmlspecialchars($question['answer']);
+                            } else {
+                                echo "Don't Have Explanation For This Question";
+                            }
                             ?>
                         </td>
                     </tr>
