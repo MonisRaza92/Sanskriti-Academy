@@ -166,4 +166,21 @@ class TestController
 
         include_once __DIR__ . '/../views/test/result.php';
     }
+    public function showTestResult()
+    {
+        $user_id = $_SESSION['user_id'];
+        $test_id = $_GET['test_id'];
+
+        $authModel = new AuthModel();
+        $user = $authModel->getUserById($user_id);
+
+        $model = new TestModel();
+        $result = $model->getResult($user_id, $test_id);
+        $studentAnswers = $model->getStudentAnswers($user_id, $test_id);
+        $testResults = $model->getResultsByTestId($test_id);
+        $testDetails = $model->getTestDetailsById($test_id);
+        $allQuestions = $model->getAllQuestionsByTestId($test_id);
+        $studentAnswers = $model->getStudentAnswers($user_id, $test_id);
+        include_once __DIR__ . '/../views/test/show-result.php';
+    }
 }

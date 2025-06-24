@@ -2,8 +2,8 @@
 
 class PaymentController
 {
-    // Initiate Payment
-    public function initiatePayment()
+    // Buy Course
+    public function buyCourse()
     {
         // PhonePe UAT Credentials
         $merchantId = 'SU2506181451387619940344';
@@ -17,7 +17,7 @@ class PaymentController
         $orderId = 'ORDER' . time(); // Unique order ID
 
         // HTTPS Callback URL (change to your https URL)
-        $callbackUrl = 'https://sanskritiacademy.org/phonepeCallback'; // Must be https (even sandbox)
+        $callbackUrl = 'https://sanskritiacademy.org/phonepe-callback'; // Must be https (even sandbox)
 
         // Step 1: Prepare Payment Data
         $data = [

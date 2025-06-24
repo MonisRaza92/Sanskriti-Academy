@@ -28,6 +28,8 @@ class HomeController
         $testModel = new TestModel();
         $classes = $testModel->getAllClasses();
 
+        $completedTests = $testModel->getAllCompletedTestByUserId($_SESSION['user_id']);
+
 
         include_once __DIR__ . '/../views/test/select-class.php';
     }
@@ -161,6 +163,24 @@ class HomeController
 
         $this->view('courses', ['courses' => $courses]);
         exit();
+    }
+    public function courseDetails()
+    {
+        if (!isset($_GET['course_id'])) {
+            echo "<p>Course ID is missing.</p>";
+            return;
+        }
+
+        $courseId = $_GET['course_id'];
+        $coursesModel = new CourseModel();
+        $course = $coursesModel->getCourseById($courseId);
+
+        if (!$course) {
+            echo "<p>Course not found.</p>";
+            return;
+        }
+
+        $this->view('course-details', ['course' => $course]);
     }
     public function privacyPolicy()
     {

@@ -33,11 +33,23 @@ class TestModel
         $stmt = $this->conn->query("SELECT * FROM tests WHERE status='Completed' ORDER BY id DESC");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    public function getAllCompletedTestByUserId($user_id)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM tests WHERE status='Completed' AND id IN (SELECT test_id FROM student_answers WHERE user_id = ?) ORDER BY id DESC");
+        $stmt->execute([$user_id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
     public function getAllClasses()
     {
-        $stmt = $this->conn->prepare("SELECT DISTINCT class FROM tests");
+        $stmt = $this->conn->prepare("SELECT DISTINCT class FROM tests WHERE status = 'Live'");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function getTestDetailsById($test_id)
+    {
+        $stmt = $this->conn->prepare("SELECT class, subject, chapter, test_name FROM tests WHERE id = ?");
+        $stmt->execute([$test_id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     public function getTestNameById($test_id)
     {
