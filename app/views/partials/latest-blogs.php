@@ -4,7 +4,7 @@ $blogController = new BlogController();
 $latestBlogs = $blogController->getLatestBlogs(3);
 ?>
 
-<div class="container-fluid py-5 bg-light <?php echo empty($latestBlogs) ? 'd-none' : ''; ?>">
+<div class="container-fluid py-5 mt-5 bg-light <?php echo empty($latestBlogs) ? 'd-none' : ''; ?>">
     <div class="container">
         <div class="row">
             <div class="col-12 text-center mb-4">
@@ -52,7 +52,7 @@ $latestBlogs = $blogController->getLatestBlogs(3);
         <?php if (!empty($latestBlogs)): ?>
             <div class="row">
                 <div class="col-12 text-center mt-3">
-                    <a href="?url=blogs" class="btn btn-primary">View All Blogs</a>
+                    <a href="?url=blogs" class="btn btn-primary w-100">View All Blogs</a>
                 </div>
             </div>
         <?php endif; ?>

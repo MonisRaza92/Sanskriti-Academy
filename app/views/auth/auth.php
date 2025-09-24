@@ -27,9 +27,9 @@ if (isset($_SESSION['user_id'])) {
         <form id="loginForm" method="POST" action="?url=loginSubmit" class="auth-form">
           <h2>LOGIN NOW</h2>
           <p>Connect with Sanskriti Academy</p>
-          <input type="text" name="email" placeholder="Email or Phone Number" required >
+          <input type="text" name="email" placeholder="Email or Phone Number" required>
           <input type="password" name="password" placeholder="Password" required>
-          <p>Forget Password <a href="#" onclick="forgotPassword()">Click here!</a></p>
+          <p>Forget Password <a href="reset-password">Click here!</a></p>
           <div id="errorMsg" class="py-2"></div>
           <button id="submitBtn" type="submit">Login</button>
         </form>
@@ -47,7 +47,16 @@ if (isset($_SESSION['user_id'])) {
           <input type="text" name="dob" id="dob" placeholder="Date of Birth (DD/MM/YYYY)" required oninput="formatDOB(this)">
           <input type="text" name="city" placeholder="City">
           <input type="text" name="course" placeholder="Course">
-          <input type="text" name="class" placeholder="Class">
+          <select name="class" id="">
+            <option value="" selected>Select Class</option>
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
           <input type="password" id="password" name="password" placeholder="Password" required>
           <div id="signupError" class="py-2"></div>
           <button id="submitBtn" type="submit">Signup</button>
@@ -127,11 +136,6 @@ if (isset($_SESSION['user_id'])) {
         signupBtn.classList.add('active');
         loginBtn.classList.remove('active');
       }
-    }
-
-    function forgotPassword() {
-      alert("Please contact support for password recovery.");
-      return false; // Prevent default link behavior
     }
 
 

@@ -47,8 +47,19 @@
      border: 2px solid #ccc;
      font-size: 15px;
 }
+.auth-form select {
+     padding: 12px;
+     margin-bottom: 15px;
+     border-radius: 5px;
+     border: 2px solid #ccc;
+     font-size: 15px;
+}
 
 .auth-form input:focus {
+     border-color: var(--accent-color);
+     outline: none;
+}
+.auth-form select:focus {
      border-color: var(--accent-color);
      outline: none;
 }

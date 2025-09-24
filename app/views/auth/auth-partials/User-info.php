@@ -51,7 +51,16 @@
 
                                         <div class="col-sm-12 col-lg-6">
                                              <label for="class" class="form-label">Class</label>
-                                             <input type="text" id="class" name="class" class="form-control" required value="<?php echo htmlspecialchars($_SESSION['user']['class'] ?? '00'); ?>">
+                                             <select name="class" id="class" class="form-select" required>
+                                                 <option value="" selected><?php echo htmlspecialchars($_SESSION['user']['class'] ?? 'Select Class'); ?></option>
+                                                 <option value="6">Class 6</option>
+                                                 <option value="7">Class 7</option>
+                                                 <option value="8">Class 8</option>
+                                                 <option value="9">Class 9</option>
+                                                 <option value="10">Class 10</option>
+                                                 <option value="11">Class 11</option>
+                                                 <option value="12">Class 12</option>
+                                             </select>
                                         </div>
 
                                         <div class="col-sm-12 col-lg-6">

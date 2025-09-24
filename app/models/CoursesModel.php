@@ -20,8 +20,8 @@ class CourseModel
 
     public function addCourse($data)
     {
-        $stmt = $this->conn->prepare("INSERT INTO courses (course_name, description, file_path, file_type, price, teacher_name, category, class, thumbnail)
-            VALUES (:course_name, :description, :file_path, :file_type, :price, :teacher_name, :category, :class, :thumbnail)");
+        $stmt = $this->conn->prepare("INSERT INTO courses (course_name, description, file_path, file_type, price, teacher_name, category, class, thumbnail, next_course_id)
+            VALUES (:course_name, :description, :file_path, :file_type, :price, :teacher_name, :category, :class, :thumbnail, :next_course_id)");
         return $stmt->execute($data);
     }
 
@@ -38,6 +38,14 @@ class CourseModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function getNextCourseByManualId($nextCourseId)
+    {
+        if (!$nextCourseId) return null;
+
+        $stmt = $this->conn->prepare("SELECT * FROM courses WHERE id = ?");
+        $stmt->execute([$nextCourseId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
     public function updateCourse($data)
     {
         $query = "UPDATE courses SET 
@@ -49,7 +57,8 @@ class CourseModel
                     teacher_name = :teacher_name,
                     category = :category,
                     class = :class,
-                    thumbnail = :thumbnail
+                    thumbnail = :thumbnail,
+                    next_course_id = :next_course_id
                   WHERE id = :id";
 
         $stmt = $this->conn->prepare($query);

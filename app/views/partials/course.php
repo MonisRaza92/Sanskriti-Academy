@@ -5,9 +5,6 @@
                 <p class="heading p-0 m-0">our Courses</p>
                 <p class="sub-heading p-0 m-0 mb-5">Explore our wide range of courses designed to help you learn and grow.</p>
             </div>
-            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-                <a href="?url=adminCourses" class="btn btn-primary rounded-full mt-3">Add Course</a>
-            <?php endif; ?>
         </div>
         <div class="row">
             <?php

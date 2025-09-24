@@ -2,98 +2,72 @@
 
 class PaymentController
 {
-    // Buy Course
+    private $merchantId = "SU2506181451387619940344";
+    private $saltKey = "26660d68-f98c-4564-840d-080c5e0ac6af"; // Replace with actual
+    private $saltIndex = 1;
+
     public function buyCourse()
     {
-        // PhonePe UAT Credentials
-        $merchantId = 'SU2506181451387619940344';
-        $saltKey    = '26660d68-f98c-4564-840d-080c5e0ac6af';
-        $saltIndex  = '1';
+        $price = $_POST['price'] ?? 0;
+        $userId = $_POST['user_id'] ?? '';
+        $userName = $_POST['user_name'] ?? '';
+        $courseName = $_POST['course_name'] ?? '';
+        $courseId = $_POST['course_id'] ?? '';
 
-        // Order Details
-        $userId = $_POST['user_id'];
-        $amount = $_POST['price'] * 100; // Convert to paisa (1 INR = 100 paisa)
+        $amount = (int)($price * 100); // In paisa
+        $merchantOrderId = uniqid("order_");
+        $callbackUrl = "https://sanskritiacademy.org/payment-success";
 
-        $orderId = 'ORDER' . time(); // Unique order ID
-
-        // HTTPS Callback URL (change to your https URL)
-        $callbackUrl = 'https://sanskritiacademy.org/phonepe-callback'; // Must be https (even sandbox)
-
-        // Step 1: Prepare Payment Data
-        $data = [
-            'merchantId'            => $merchantId,
-            'merchantTransactionId' => $orderId,
-            'merchantUserId'        => $userId,
-            'merchantUserPhone'     => '9999999999', // Optional, can be user's phone number
-            'amount'                => $amount,
-            'callbackUrl'           => $callbackUrl,
+        // Prepare payload
+        $payloadData = [
+            "merchantId" => $this->merchantId,
+            "merchantTransactionId" => $merchantOrderId,
+            "merchantUserId" => $userId,
+            "amount" => $amount,
+            "redirectUrl" => $callbackUrl,
+            "redirectMode" => "POST",
+            "callbackUrl" => $callbackUrl,
+            "mobileNumber" => "9999999999",
+            "paymentInstrument" => [
+                "type" => "PAY_PAGE"
+            ]
         ];
 
-        $jsonPayload = json_encode($data);
-        $base64Payload = base64_encode($jsonPayload);
-
-        // Step 2: Generate X-VERIFY checksum
-        $apiEndpoint = '/pg/v1/pay';
-        $stringToHash = $apiEndpoint . $base64Payload . $saltKey;
-        $sha256 = hash('sha256', $stringToHash);
-        $checksum = $sha256 . "###" . $saltIndex;
-
-        // Step 3: cURL request
-        $url = 'https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay'; // UAT URL
+        $base64Payload = base64_encode(json_encode($payloadData));
+        $finalString = $base64Payload . "/pg/v1/pay" . $this->saltKey;
+        $xverify = hash('sha256', $finalString) . "###" . $this->saltIndex;
 
         $headers = [
-            'Content-Type: application/json',
-            'X-VERIFY: ' . $checksum,
+            "Content-Type: application/json",
+            "X-VERIFY: $xverify",
+            "X-MERCHANT-ID: " . $this->merchantId
         ];
 
-        $payload = json_encode(['request' => $base64Payload]);
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://api.phonepe.com/apis/hermes/pg/v1/pay",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode(["request" => $base64Payload]),
+            CURLOPT_HTTPHEADER => $headers
+        ]);
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $response = curl_exec($curl);
+        curl_close($curl);
 
-        $response = curl_exec($ch);
+        $res = json_decode($response, true);
 
-        if (curl_errno($ch)) {
-            echo 'Curl error: ' . curl_error($ch);
+        if (isset($res['data']['instrumentResponse']['redirectInfo']['url'])) {
+            $redirectUrl = $res['data']['instrumentResponse']['redirectInfo']['url'];
+            header("Location: $redirectUrl");
+            exit;
         } else {
-            echo "<h3>Raw Response:</h3><pre>";
-            print_r($response); // REAL STRING RESPONSE PRINT KAREGA
-            echo "</pre>";
-
-            $result = json_decode($response);
-
-            echo "<h3>Decoded JSON:</h3><pre>";
-            print_r($result); // JSON decode karke bhi dikhayega
-            echo "</pre>";
-
-            // Redirect logic
-            if (isset($result->data->instrumentResponse->redirectInfo->url)) {
-                header('Location: ' . $result->data->instrumentResponse->redirectInfo->url);
-                exit;
-            } else {
-                echo "<h3>Unexpected Response Structure:</h3><pre>";
-                print_r($result);
-                echo "</pre>";
-            }
+            echo "<pre>❌ Payment creation failed:\n$response</pre>";
         }
-        curl_close($ch);
     }
 
-    // PhonePe Callback (After Payment)
-    public function phonepeCallback()
+    public function paymentSuccess()
     {
-        echo "<h2>PhonePe Callback Data Received:</h2>";
-        echo "<pre>";
-
-        // In GET
-        print_r($_GET);
-
-        // In POST (JSON Body)
-        $postData = file_get_contents('php://input');
-        print_r(json_decode($postData, true));
-
-        echo "</pre>";
+        echo "<h2>✅ Payment Success (Dummy Page)</h2>";
     }
 }

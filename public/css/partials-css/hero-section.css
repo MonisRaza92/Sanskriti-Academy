@@ -28,13 +28,13 @@
   font-size: 12px;
   font-weight: 800;
 }
-.hero-content .cap{
+/* .hero-content .cap{
   position: absolute;
   top: -20px;
   right: 15px;
-  width: 100px;
+  width: 80px;
   transform: rotate(40deg);
-}
+} */
 .hero-content h1 {
   font-size: 40px;
   font-weight: 800;
@@ -162,9 +162,9 @@
     width: 95%;
     height: auto;
   }
-  .hero-content .cap{
-    width: 80px;
+  /* .hero-content .cap{
+    width: 50px;
     right: 5px;
-    top: 0px;
-  }
+    top: 10px;
+  } */
 }

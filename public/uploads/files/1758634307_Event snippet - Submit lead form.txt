@@ -1,0 +1,8 @@
+<!-- Event snippet for Submit lead form conversion page -->
+<script>
+  gtag('event', 'conversion', {
+      'send_to': 'AW-17548567971/A-kGCMHVnpkbEKPL569B',
+      'value': 1.0,
+      'currency': 'INR'
+  });
+</script>

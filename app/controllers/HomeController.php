@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../models/CoursesModel.php';
 require_once __DIR__ . '/../models/EventModel.php';
+require_once __DIR__ . '/../models/NotesModel.php';
+require_once __DIR__ . '/../models/BlogModel.php';
 
 class HomeController
 {
@@ -16,13 +18,21 @@ class HomeController
         $eventModel = new EventModel();
         $courses = $coursesModel->getAllCourses();
         $events = $eventModel->getAllEvents();
+        $notesModel = new NotesModel();
+        $notes = $notesModel->getAllNotes();
+        $BlogsModel = new BlogModel();
+        $blogs = $BlogsModel->getAllBlogs();
 
-        $this->view('index', ['courses' => $courses , 'events' => $events]);
+        $this->view('index', ['courses' => $courses , 'events' => $events , 'notes' => $notes , 'blogs' => $blogs]);
     }
     public function tests()
     {
         if (!isset($_SESSION['user_id'])) {
             header("Location: ?url=login");
+            exit();
+        }
+        if (isset($_SESSION['user']['class'])) {
+            header("Location: ?url=testSelect&class=" . $_SESSION['user']['class']);
             exit();
         }
         $testModel = new TestModel();
@@ -164,6 +174,15 @@ class HomeController
         $this->view('courses', ['courses' => $courses]);
         exit();
     }
+
+    public function notes()
+    {
+        $notesModel = new NotesModel();
+        $notes = $notesModel->getAllNotes();
+
+        $this->view('notes', ['notes' => $notes]);
+        exit();
+    }
     public function courseDetails()
     {
         if (!isset($_GET['course_id'])) {
@@ -174,13 +193,17 @@ class HomeController
         $courseId = $_GET['course_id'];
         $coursesModel = new CourseModel();
         $course = $coursesModel->getCourseById($courseId);
-
+        
         if (!$course) {
             echo "<p>Course not found.</p>";
             return;
         }
+        $nextCourse = null;
+        if (!empty($course['next_course_id'])) {
+            $nextCourse = $coursesModel->getNextCourseByManualId($course['next_course_id']);
+        }
 
-        $this->view('course-details', ['course' => $course]);
+        $this->view('course-details', ['course' => $course, 'nextCourse' => $nextCourse]);
     }
     public function privacyPolicy()
     {

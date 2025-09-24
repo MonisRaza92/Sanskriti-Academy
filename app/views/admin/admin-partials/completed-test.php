@@ -11,7 +11,11 @@ if (isset($completedTests) && count($completedTests) > 0): ?>
                         <div>Test Name: <?= htmlspecialchars($test['test_name']) ?></div>
                     </div>
                     <div class="btn-group" role="group">
-                        <button type="submit" class="btn btn-success btn-sm fw-bold"><?= htmlspecialchars($test['status']) ?></button>
+                        <form method="post" action="updateTestStatus" class="d-inline" onsubmit="return confirmUpdate();">
+                            <input type="hidden" name="test_id" value="<?= htmlspecialchars($test['id']) ?>">
+                            <input type="hidden" name="status" value="Live">
+                            <button type="submit" class="btn btn-success btn-sm fw-bold"><?= htmlspecialchars($test['status']) ?></button>
+                        </form>
 
                         <form action="?url=adminResultsByTest" method="GET">
                             <input type="hidden" name="url" value="adminResultsByTest">
@@ -64,3 +68,8 @@ if (isset($completedTests) && count($completedTests) > 0): ?>
         }
     }
 </style>
+<script>
+    function confirmUpdate() {
+        return confirm('Are you sure you want to again Live this test?');
+    }
+</script>

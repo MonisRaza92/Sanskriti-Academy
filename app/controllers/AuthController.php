@@ -152,6 +152,87 @@ class AuthController
                echo "Invalid request method.";
           }
      }
+     public function resetPassword()
+     {
+          include_once __DIR__ . '/../views/auth/forget-password.php';
+     }
+     public function forgetPassword()
+     {
+          if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+               $email = $_POST['email'];
+               $password = $_POST['password'];
+               $confirmPassword = $_POST['confirm_password'];
+
+               $userOtp = isset($_POST['otp']) ? $_POST['otp'] : '';
+               $sessionOtp = isset($_SESSION['signup_otp']) ? $_SESSION['signup_otp'] : '';
+               $sessionNumber = isset($_SESSION['signup_number']) ? $_SESSION['signup_number'] : '';
+
+               // OTP Validation
+               if ($userOtp != $sessionOtp) {
+                    echo "Invalid OTP!";
+                    return;
+               }
+
+               // Email or number match check
+               if ($email != $sessionNumber) {
+                    echo "Phone number or email mismatch!";
+                    return;
+               }
+
+               // Password match check
+               if ($password !== $confirmPassword) {
+                    echo "Passwords do not match!";
+                    return;
+               }
+
+               // Password length validation
+               if (strlen($password) < 6) {
+                    echo "Password must be at least 6 characters.";
+                    return;
+               }
+
+               include_once __DIR__ . '/../../core/database.php';
+               $db = new Database();
+               $conn = $db->conn;
+
+               $identifier = $email; // Use same value for email or phone
+               $query = "SELECT * FROM users WHERE email = :identifier OR number = :identifier LIMIT 1";
+               $stmt = $conn->prepare($query);
+               $stmt->bindParam(":identifier", $identifier);
+               $stmt->execute();
+               $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+               if (!$user) {
+                    echo "User not found! Please Resigter";
+                    return;
+               }
+
+               // Hash the new password
+               $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+               // Update password in database
+               $updateQuery = "UPDATE users SET password = :password WHERE id = :id";
+               $updateStmt = $conn->prepare($updateQuery);
+               $updateStmt->bindParam(":password", $hashedPassword);
+               $updateStmt->bindParam(":id", $user['id']);
+
+               if ($updateStmt->execute()) {
+                    // Clear OTP session
+                    unset($_SESSION['signup_otp']);
+                    unset($_SESSION['signup_number']);
+                    // Auto login
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['user'] = $user;
+                    $_SESSION['role'] = $user['role'] ?? 'user';
+
+                    echo "Password updated successfully. You can now login.";
+                    
+               } else {
+                    echo "Failed to update password. Try again.";
+               }
+          }
+     }
+
      public function sendOtp()
      {
           $number = $_POST['number'] ?? '';

@@ -7,6 +7,7 @@
     <meta name="description" content="<?= $course['description'] ?? 'Course details page' ?>">
     <?php include __DIR__ . '/partials/header-links.php'; ?>
     <title><?= $course['course_name'] ?? 'Course Details' ?></title>
+    <script src="https://mercury.phonepe.com/web/bundle/checkout.js"></script>
 </head>
 
 <body>
@@ -17,9 +18,9 @@
     <div class="container mt-5 pt-4">
         <div class="course-details">
             <?php if (isset($course['file_type']) && $course['file_type'] === 'pdf'): ?>
-            <?php if (!empty($course['thumbnail'])): ?>
-                <img class="rounded img-fluid mb-4" src="<?php echo (htmlspecialchars($course['thumbnail'])); ?>" alt="Course Thumbnail" class="img-fluid course-thumbnail">
-            <?php endif; ?>
+                <?php if (!empty($course['thumbnail'])): ?>
+                    <img class="rounded img-fluid mb-4" src="<?php echo (htmlspecialchars($course['thumbnail'])); ?>" alt="Course Thumbnail" class="img-fluid course-thumbnail">
+                <?php endif; ?>
             <?php else: ?>
                 <?php if (isset($course['file_type']) && $course['file_type'] === 'video'): ?>
                     <video class="rounded img-fluid mb-4" controls width="100%" height="auto">
@@ -59,16 +60,29 @@
                     </script>
                 <?php endif; ?>
             <?php else: ?>
-                <form action="?url=buyCourse" method="POST">
+                <form action="buy-course" method="POST">
                     <input type="hidden" name="course_id" value="<?= $course['id'] ?? '' ?>">
                     <input type="hidden" name="user_id" value="<?= $_SESSION['user_id'] ?? '' ?>">
                     <input type="hidden" name="user_name" value="<?= $_SESSION['name'] ?? '' ?>">
                     <input type="hidden" name="course_name" value="<?= htmlspecialchars($course['course_name'] ?? '') ?>">
                     <input type="hidden" name="price" value="<?= $course['price'] ?? 'N/A' ?>">
-                    <button type="submit" class="btn btn-primary w-100 fs-4 mb-4">₹<?= $course['price'] ?? 'N/A' ?> BUY NOW</button>
+                    <button id="payButton" type="submit" class="btn btn-primary w-100 fs-4 mb-4">₹<?= $course['price'] ?? 'N/A' ?> BUY NOW</button>
                 </form>
             <?php endif; ?>
-                <p><?= $course['description'] ?? 'No description available.' ?></p>
+            <p><?= $course['description'] ?? 'No description available.' ?></p>
+            <!-- Course Details Section -->
+
+            <?php if ($nextCourse): ?>
+                <div class="next-course-box mt-4 p-3 border rounded bg-light d-flex gap-3">
+                    <img src="<?= $nextCourse['thumbnail'] ?>" alt="" class="img-fluid" style="width:40%">
+                    <div>
+                        <h5><?= htmlspecialchars($nextCourse['course_name']) ?></h5>
+                        <p class="d-none d-md-block d-lg-block"><?= substr($nextCourse['description'], 0, 100) ?>...</p>
+                        <a href="?url=course-details&course_id=<?= $nextCourse['id'] ?>" class="btn btn-primary">Go to Next Course</a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
         </div>
     </div>
     <style>

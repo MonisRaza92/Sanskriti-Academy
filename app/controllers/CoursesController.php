@@ -59,7 +59,8 @@ class CourseController
                 'teacher_name' => $_POST['teacher_name'],
                 'category' => $_POST['category'],
                 'class' => $_POST['class'],
-                'thumbnail' => $thumbnailPath
+                'thumbnail' => $thumbnailPath,
+                'next_course_id' => $_POST['next_course_id']
             ];
 
             $this->model->addCourse($data);
@@ -98,7 +99,8 @@ class CourseController
                 'teacher_name' => isset($_POST['teacher_name']) ? $_POST['teacher_name'] : $existing['teacher_name'],
                 'category' => isset($_POST['category']) ? $_POST['category'] : $existing['category'],
                 'class' => isset($_POST['class']) ? $_POST['class'] : $existing['class'],
-                'thumbnail' => $existing['thumbnail']
+                'thumbnail' => $existing['thumbnail'],
+                'next_course_id' => isset($_POST['next_course_id']) ? $_POST['next_course_id'] : $existing['next_course_id'],
             ];
 
             // Handle file upload if new file is uploaded

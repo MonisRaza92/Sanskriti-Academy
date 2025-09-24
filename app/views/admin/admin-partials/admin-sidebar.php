@@ -19,6 +19,9 @@
             <li class="<?= $currentPage == 'adminCourses' ? 'active-li' : '' ?>">
                 <a href="?url=adminCourses"><i class="fa-solid fa-book"></i> Courses</a>
             </li>
+            <li class="<?= $currentPage == 'adminNotes' ? 'active-li' : '' ?>">
+                <a href="?url=adminNotes"><i class="fa-solid fa-file"></i> Notes</a>
+            </li>
             <li class=" <?= $currentPage == 'adminBlogs' ? 'active-li' : '' ?>">
                 <a href="?url=adminBlogs"><i class="fa-solid fa-blog"></i> Blogs</a>
             </li>

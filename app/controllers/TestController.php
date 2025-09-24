@@ -68,8 +68,11 @@ class TestController
             ];
             $correct_option = $_POST['correct_option'];
             $answer = $_POST['answer'] ?? null;
+            $time_limit = !empty($_POST['time_limit']) ? intval($_POST['time_limit']) : null;
+            // Save it into DB
 
-            if ($this->model->insertQuestion($test_id, $question_text, $options, $correct_option, $answer)) {
+
+            if ($this->model->insertQuestion($test_id, $question_text, $options, $correct_option, $answer , $time_limit)) {
                 header("Location: adminTests&test_id=" . $test_id);
             } else {
                 $error = "Failed to add question. Please try again.";
@@ -99,11 +102,12 @@ class TestController
             $option4 = $_POST['option4'];
             $correct_option = $_POST['correct_option'];
             $test_id = $_POST['test_id'];
+            $time_limit = !empty($_POST['time_limit']) ? intval($_POST['time_limit']) : null;
 
             $testModel = new TestModel();
-            $testModel->updateQuestion($id, $question_text, $option1, $option2, $option3, $option4, $correct_option);
+            $testModel->updateQuestion($id, $question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit);
 
-            if ($testModel->updateQuestion($id, $question_text, $option1, $option2, $option3, $option4, $correct_option)) {
+            if ($testModel->updateQuestion($id, $question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit)) {
                 header("Location: adminTests&test_id=" . $test_id);
             } else {
                 echo "Error updating question.";
@@ -147,7 +151,7 @@ class TestController
                 header('Location: ?url=startTest&class=' . $_SESSION['class'] . '&subject=' . $_SESSION['subject'] . '&chapter=' . $_SESSION['chapter'] . '&test_name=' . $_SESSION['test_name'] . '&question_id=' . $nextQuestion['id'] . '&test_id=' . $test_id);
                 exit;
             } else {
-                header('Location: ?url=result&test_id=' . $test_id);
+                header('Location: ?url=result&test_name=' . $_SESSION['test_name'] . '&subject=' . $_SESSION['subject'] . '&chapter=' . $_SESSION['chapter'] . '&test_id=' . $test_id);
                 exit;
             }
         }
@@ -160,9 +164,16 @@ class TestController
 
         $authModel = new AuthModel();
         $user = $authModel->getUserById($user_id);
-        
-        $model = new TestModel();
-        $result = $model->getResult($user_id, $test_id);
+
+        $testModel = new TestModel(); 
+        $result = $testModel->getResult($user_id, $test_id);
+        $data['result'] = $result;
+
+        $testResults = $testModel->getResultsByTestId($test_id);
+        $studentAnswers = $testModel->getStudentAnswers($user_id, $test_id);
+        $questions = $testModel->getQuestionByQuestionId($test_id);
+        $allQuestions = $testModel->getAllQuestionsByTestId($test_id);
+        $testData = $testModel->getClassTestNameSubjectAndChapterByTestId($test_id);
 
         include_once __DIR__ . '/../views/test/result.php';
     }
@@ -174,13 +185,15 @@ class TestController
         $authModel = new AuthModel();
         $user = $authModel->getUserById($user_id);
 
-        $model = new TestModel();
-        $result = $model->getResult($user_id, $test_id);
-        $studentAnswers = $model->getStudentAnswers($user_id, $test_id);
-        $testResults = $model->getResultsByTestId($test_id);
-        $testDetails = $model->getTestDetailsById($test_id);
-        $allQuestions = $model->getAllQuestionsByTestId($test_id);
-        $studentAnswers = $model->getStudentAnswers($user_id, $test_id);
-        include_once __DIR__ . '/../views/test/show-result.php';
+        $testModel = new TestModel();
+        $result = $testModel->getResult($user_id, $test_id);
+        $data['result'] = $result;
+
+        $testResults = $testModel->getResultsByTestId($test_id);
+        $studentAnswers = $testModel->getStudentAnswers($user_id, $test_id);
+        $questions = $testModel->getQuestionByQuestionId($test_id);
+        $allQuestions = $testModel->getAllQuestionsByTestId($test_id);
+        $testData = $testModel->getClassTestNameSubjectAndChapterByTestId($test_id);
+        include_once __DIR__ . '/../views/test/result.php';
     }
 }

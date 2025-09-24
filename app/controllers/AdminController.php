@@ -4,6 +4,7 @@ include_once __DIR__ . '/../models/CoursesModel.php';
 include_once __DIR__ . '/../models/BlogModel.php';
 include_once __DIR__ . '/../models/TestModel.php';
 include_once __DIR__ . '/../models/EventModel.php';
+include_once __DIR__ . '/../models/NotesModel.php';
 
 class AdminController
 {
@@ -130,6 +131,56 @@ class AdminController
         header("Location: ?url=adminEvents");
         exit;
     }
+    public function adminNotes()
+    {
+        $notesModel = new NotesModel();
+        $notes = $notesModel->getAllNotes();
+        require_once __DIR__ . '/../views/admin/admin-notes.php';
+    }
+
+    public function adminNotesUpload()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $title = $_POST['title'] ?? null;
+            $class = $_POST['class'] ?? null;
+            $subject = $_POST['subject'] ?? null;
+            $description = $_POST['description'] ?? null;
+
+            // Thumbnail Upload
+            $thumbnailPath = null;
+            if (!empty($_FILES['thumbnail']['name'])) {
+                $thumbName = time() . "_" . basename($_FILES['thumbnail']['name']);
+                $thumbnailPath = 'uploads/thumbnails/' . $thumbName;
+                move_uploaded_file($_FILES['thumbnail']['tmp_name'], __DIR__ . '/../../public/' . $thumbnailPath);
+            }
+
+            // File Upload
+            $filePath = null;
+            if (!empty($_FILES['file']['name'])) {
+                $fileName = time() . "_" . basename($_FILES['file']['name']);
+                $filePath = 'uploads/files/' . $fileName;
+                move_uploaded_file($_FILES['file']['tmp_name'], __DIR__ . '/../../public/' . $filePath);
+            }
+
+            // Save in DB using Model
+            $notesModel = new NotesModel();
+            $notesModel->uploadNotes($thumbnailPath, $filePath, $title, $subject, $class, $description);
+
+            header("Location: ?url=adminNotes");
+            exit;
+        }
+    }
+
+    public function adminNotesDelete()
+    {
+        $id = $_POST['id'];
+        $eventModel = new NotesModel();
+        $eventModel->deleteNotes($id);
+
+        header("Location: ?url=adminNotes");
+        exit;
+    }
+
     public function exportUsersToCSV()
     {
         $userModel = new AuthModel();

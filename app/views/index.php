@@ -19,6 +19,7 @@
      <?php include __DIR__ . '/partials/about.php'; ?>
      <?php include __DIR__ . '/partials/why-choose-us.php'; ?>
      <?php include __DIR__ . '/partials/course.php'; ?>
+     <?php include __DIR__ . '/partials/notes.php'; ?>
      <?php include __DIR__ . '/partials/courses-features.php'; ?>
      <?php include __DIR__ . '/partials/result-section.php'; ?>
      <?php include __DIR__ . '/partials/teachers.php'; ?>

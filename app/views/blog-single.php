@@ -10,25 +10,12 @@
 
 <body>
     <?php include __DIR__ . '/partials/navbar.php'; ?>
-
-    <div class="blog-single-header py-4">
-        <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="?url=">Home</a></li>
-                    <li class="breadcrumb-item"><a href="?url=blogs">Blog</a></li>
-                    <li class="breadcrumb-item active" aria-current="page"><?php echo htmlspecialchars($blog['title']); ?></li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-
-    <div class="container py-5">
+    <div class="container py-5 mt-5">
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <article class="blog-post bg-white p-4 rounded shadow-sm">
                     <header class="blog-post-header mb-4">
-                        <h1 class="blog-post-title"><?php echo htmlspecialchars($blog['title']); ?></h1>
+                        <h3 class="blog-post-title"><?php echo htmlspecialchars($blog['title']); ?></h3>
                         <div class="blog-post-meta text-muted mb-4 pb-3 border-bottom">
                             <span><i class="fas fa-calendar me-2"></i><?php echo date('F d, Y', strtotime($blog['created_at'])); ?></span>
                             <span class="ms-3"><i class="fas fa-folder me-2"></i><?php echo htmlspecialchars($blog['category']); ?></span>

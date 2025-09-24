@@ -10,7 +10,6 @@
                 <th>City</th>
                 <th>Class</th>
                 <th>Course</th>
-                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -24,12 +23,6 @@
                         <td><?= htmlspecialchars($user['city']) ?></td>
                         <td><?= htmlspecialchars($user['class']) ?></td>
                         <td><?= htmlspecialchars($user['course']) ?></td>
-                        <td>
-                            <form method="post" action="?url=deleteUser" onsubmit="return confirm('Are you sure you want to delete this user?');" style="display:inline;">
-                                <input type="hidden" name="id" value="<?= htmlspecialchars($user['id']) ?>">
-                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        </td>
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>

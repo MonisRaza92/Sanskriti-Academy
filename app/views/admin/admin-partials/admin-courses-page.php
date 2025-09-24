@@ -33,6 +33,16 @@
             <label for="thumbnail" class="p-2">Upload Thumbnail Of Video</label>
             <input type="file" name="thumbnail" class="form-control" id="thumbnail" placeholder="Upload Thumbnail Of Video">
         </div>
+        <div class="form-group col-12">
+            <select name="next_course_id" class="form-control">
+                <option value="" selected>Select Next Course</option>
+                <?php foreach ($courses as $c): ?>
+                    <option value="<?= $c['id'] ?>" <?= $c['id'] ? : '' ?>>
+                        <?= htmlspecialchars($c['course_name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
         <div class="col-12">
             <button type="submit" class="btn btn-success w-100">Upload Course</button>
         </div>

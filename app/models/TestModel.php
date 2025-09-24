@@ -184,7 +184,12 @@ class TestModel
     }
     public function getResult($user_id, $test_id)
     {
-        $stmt = $this->conn->prepare("SELECT SUM(is_correct) AS total_correct, COUNT(*) AS total_questions FROM student_answers WHERE user_id = ? AND test_id = ?");
+        $stmt = $this->conn->prepare("
+            SELECT u.name, SUM(sa.is_correct) AS total_correct, COUNT(*) AS total_questions 
+            FROM student_answers sa
+            JOIN users u ON sa.user_id = u.id
+            WHERE sa.user_id = ? AND sa.test_id = ?
+        ");
         $stmt->execute([$user_id, $test_id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -214,10 +219,13 @@ class TestModel
         $stmt = $this->conn->prepare("UPDATE tests SET class=?, test_name=?, chapter=? WHERE id=?");
         return $stmt->execute([$class, $test_name, $chapter, $test_id]);
     }
-    public function insertQuestion($test_id, $question_text, $options, $correct_option, $answer)
+    public function insertQuestion($test_id, $question_text, $options, $correct_option, $answer, $time_limit = null)
     {
-        $stmt = $this->conn->prepare("INSERT INTO questions (test_id, question_text, option1, option2, option3, option4, correct_option, answer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        return $stmt->execute(array_merge([$test_id, $question_text], $options, [$correct_option], [$answer]));
+        // Prepare the SQL statement with placeholders for options
+        $stmt = $this->conn->prepare("INSERT INTO questions (test_id, question_text, option1, option2, option3, option4, correct_option, answer, time_limit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        
+        // Bind the parameters including the options and time limit
+        return $stmt->execute(array_merge([$test_id, $question_text], $options, [$correct_option], [$answer], [$time_limit]));
     }
     public function deleteQuestion($question_id)
     {
@@ -232,9 +240,9 @@ class TestModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function updateQuestion($question_id, $question_text, $option1, $option2, $option3, $option4, $correct_option)
+    public function updateQuestion($question_id, $question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit = null)
     {
-        $stmt = $this->conn->prepare("UPDATE questions SET question_text=?, option1=?, option2=?, option3=?, option4=?, correct_option=? WHERE id=?");
-        return $stmt->execute([$question_text, $option1, $option2, $option3, $option4, $correct_option, $question_id]);
+        $stmt = $this->conn->prepare("UPDATE questions SET question_text=?, option1=?, option2=?, option3=?, option4=?, correct_option=?, time_limit=? WHERE id=?");
+        return $stmt->execute([$question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit, $question_id]);
     }
 }

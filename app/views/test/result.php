@@ -92,7 +92,7 @@
                         </h4>
                         <ul class="list-group">
                             <li class="list-group-item">
-                                <strong>Student Name:</strong> <?= htmlspecialchars($testResults[0]['name']) ?>
+                                <strong>Student Name:</strong> <?= htmlspecialchars($result['name']) ?>
                             </li>
                             <li class="list-group-item">
                                 <strong>Class:</strong> <?= htmlspecialchars($testData['class']) ?>
@@ -107,10 +107,10 @@
                                 <strong>Chapter:</strong> <?= htmlspecialchars($testData['chapter']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Total Questions:</strong> <?= htmlspecialchars($testResults[0]['total_questions']) ?>
+                                <strong>Total Questions:</strong> <?= htmlspecialchars($result['total_questions']) ?>
                             </li>
                             <li class="list-group-item">
-                                <strong>Total Correct Answers:</strong> <?= htmlspecialchars($testResults[0]['total_correct']) ?>
+                                <strong>Total Correct Answers:</strong> <?= htmlspecialchars($result['total_correct']) ?>
                             </li>
                             <li class="list-group-item">
                                 <strong>Score:</strong> <?= htmlspecialchars($score) ?>%
