@@ -1,0 +1,241 @@
+/* ==========================================================================
+   Modern Admin App-Shell & Bento Dashboard Styles
+   ========================================================================== */
+
+body.ui-modern {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+}
+
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+    padding: 16px;
+    gap: 16px;
+}
+
+/* Sidebar */
+.admin-sidebar-modern {
+    width: 265px;
+    flex-shrink: 0;
+    background-color: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 16px;
+    height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.admin-sidebar-modern::-webkit-scrollbar {
+    width: 4px;
+}
+.admin-sidebar-modern::-webkit-scrollbar-thumb {
+    background: var(--surface-hover);
+    border-radius: 9999px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px 16px 10px;
+    border-bottom: 1px solid var(--divider-color);
+    margin-bottom: 14px;
+}
+
+.sidebar-brand img {
+    height: 38px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.sidebar-section-label {
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 12px 14px 6px;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.sidebar-nav a i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.sidebar-nav a:hover {
+    background-color: var(--surface-muted);
+    color: var(--text-primary);
+}
+
+.sidebar-nav li.active-li a {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+}
+
+/* Main Content Area */
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Topbar */
+.admin-topbar {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-topbar-user img {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+}
+
+/* KPI Bento Cards */
+.kpi-card {
+    background-color: var(--card-bg);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    height: 100%;
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.kpi-value {
+    font-size: 1.55rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+/* Modern Flat Tables (Dividers only, no hard borders) */
+.ui-modern .table {
+    margin-bottom: 0;
+}
+
+.ui-modern .table thead th {
+    background-color: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: none !important;
+    padding: 12px 14px;
+}
+
+.ui-modern .table thead th:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+.ui-modern .table thead th:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+.ui-modern .table tbody td {
+    border-top: none !important;
+    border-bottom: 1px solid var(--divider-color) !important;
+    padding: 13px 14px;
+    vertical-align: middle;
+    font-size: 0.88rem;
+}
+
+.ui-modern .table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+/* Mobile Responsive Drawer */
+@media (max-width: 991.98px) {
+    .admin-shell {
+        padding: 10px;
+    }
+    .admin-sidebar-modern {
+        position: fixed;
+        left: -290px;
+        top: 0;
+        height: 100vh;
+        z-index: 1050;
+        border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+        transition: left 0.25s ease;
+    }
+    .admin-sidebar-modern.open {
+        left: 0;
+    }
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1040;
+    }
+    .sidebar-backdrop.show {
+        display: block;
+    }
+}
