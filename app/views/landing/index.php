@@ -38,8 +38,8 @@ $landingSubjects = $erpModel->getSubjects(null, true);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php include __DIR__ . '/../partials/header-links.php'; ?>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
-    <link rel="stylesheet" href="css/design-system.css" type="text/css" media="all" />
-    <link rel="stylesheet" href="css/landing.css" type="text/css" media="all" />
+    <link rel="stylesheet" href="css/design-system.css?v=<?= @filemtime(__DIR__ . '/../../../public/css/design-system.css') ?: 1 ?>" type="text/css" media="all" />
+    <link rel="stylesheet" href="css/landing.css?v=<?= @filemtime(__DIR__ . '/../../../public/css/landing.css') ?: 1 ?>" type="text/css" media="all" />
     <title><?= e(setting('institute_name', 'Sanskriti Academy')) ?> — <?= e(setting('institute_tagline', "Delhi's Best Coaching Academy")) ?></title>
 </head>
 <body class="ui-modern landing-page">
