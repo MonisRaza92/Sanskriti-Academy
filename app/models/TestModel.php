@@ -204,20 +204,42 @@ class TestModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function insertTest($class, $subject, $test_name, $chapter)
+    public function insertTest($class, $subject, $test_name, $chapter, $status = 'Live', $duration = 30, $passing = 40, $instructions = '')
     {
-        $stmt = $this->conn->prepare("INSERT INTO tests (class, subject, test_name, chapter) VALUES (?,?,?,?)");
-        return $stmt->execute([$class, $subject, $test_name, $chapter]);
+        $stmt = $this->conn->prepare("INSERT INTO tests (class, subject, test_name, chapter, status, duration_minutes, passing_marks, instructions) VALUES (?,?,?,?,?,?,?,?)");
+        $stmt->execute([$class, $subject, $test_name, $chapter, $status, (int)$duration, (int)$passing, $instructions]);
+        return (int)$this->conn->lastInsertId();
     }
     public function updateTestStatus($test_id, $status)
     {
         $stmt = $this->conn->prepare("UPDATE tests SET status=? WHERE id=?");
         return $stmt->execute([$status, $test_id]);
     }
-    public function updateTest($test_id, $class, $test_name, $chapter)
+    public function updateTest($test_id, $class, $subject, $test_name, $chapter, $status = 'Live', $duration = 30, $passing = 40, $instructions = '')
     {
-        $stmt = $this->conn->prepare("UPDATE tests SET class=?, test_name=?, chapter=? WHERE id=?");
-        return $stmt->execute([$class, $test_name, $chapter, $test_id]);
+        $stmt = $this->conn->prepare("UPDATE tests SET class=?, subject=?, test_name=?, chapter=?, status=?, duration_minutes=?, passing_marks=?, instructions=? WHERE id=?");
+        return $stmt->execute([$class, $subject, $test_name, $chapter, $status, (int)$duration, (int)$passing, $instructions, $test_id]);
+    }
+    public function getTestById($test_id)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM tests WHERE id = ?");
+        $stmt->execute([$test_id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+    public function getAllQuestionsGrouped(): array
+    {
+        $rows = $this->conn->query("SELECT * FROM questions ORDER BY id ASC")->fetchAll(PDO::FETCH_ASSOC);
+        $grouped = [];
+        foreach ($rows as $r) {
+            $grouped[(int)$r['test_id']][] = $r;
+        }
+        return $grouped;
+    }
+    public function deleteTest($test_id): bool
+    {
+        $this->conn->prepare("DELETE FROM student_answers WHERE test_id = ?")->execute([$test_id]);
+        $this->conn->prepare("DELETE FROM questions WHERE test_id = ?")->execute([$test_id]);
+        return $this->conn->prepare("DELETE FROM tests WHERE id = ?")->execute([$test_id]);
     }
     public function insertQuestion($test_id, $question_text, $options, $correct_option, $answer, $time_limit = null)
     {
@@ -240,9 +262,9 @@ class TestModel
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function updateQuestion($question_id, $question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit = null)
+    public function updateQuestion($question_id, $question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit = null, $answer = null)
     {
-        $stmt = $this->conn->prepare("UPDATE questions SET question_text=?, option1=?, option2=?, option3=?, option4=?, correct_option=?, time_limit=? WHERE id=?");
-        return $stmt->execute([$question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit, $question_id]);
+        $stmt = $this->conn->prepare("UPDATE questions SET question_text=?, option1=?, option2=?, option3=?, option4=?, correct_option=?, time_limit=?, answer=? WHERE id=?");
+        return $stmt->execute([$question_text, $option1, $option2, $option3, $option4, $correct_option, $time_limit, $answer, $question_id]);
     }
 }

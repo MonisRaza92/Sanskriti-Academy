@@ -10,48 +10,75 @@ class AdminController
 {
     public function adminUsers()
     {
-        $model = new AuthModel();
-        $users = $model->getAllUsers();
-        $totalUsers = count($users);
-        include_once __DIR__ . '/../views/admin/admin-users.php';
+        Middleware::requireAdmin();
+        require_once __DIR__ . '/../models/ErpModel.php';
+        $erpModel = new ErpModel();
+        $erpModel->syncMonthlyBatchFees();
+
+        $filters = [
+            'search' => trim($_GET['search'] ?? ''),
+            'class' => trim($_GET['class'] ?? ''),
+            'batch_id' => (int)($_GET['batch_id'] ?? 0),
+            'fee_status' => $_GET['fee_status'] ?? 'all',
+        ];
+        $students = $erpModel->getStudentsWithFeeReport($filters);
+        $classes = $erpModel->getClasses(true);
+        $batches = $erpModel->getActiveBatches();
+        $parents = $erpModel->getParentsReport();
+        $totalUsers = count($students);
+        $flash = Security::getFlash();
+        include_once __DIR__ . '/../views/admin/users/index.php';
+    }
+
+    public function adminParents()
+    {
+        Middleware::requireAdmin();
+        require_once __DIR__ . '/../models/ErpModel.php';
+        $erpModel = new ErpModel();
+        $parents = $erpModel->getParentsReport();
+        $flash = Security::getFlash();
+        include_once __DIR__ . '/../views/admin/users/parents.php';
     }
 
     public function adminCourses()
     {
+        Middleware::requireAdmin();
         $coursesModel = new CourseModel();
         $courses = $coursesModel->getAllCourses();
+        $lessonsByCourse = $coursesModel->getAllLessonsGrouped();
+        $selectedCourseId = (int)($_GET['lessons_course_id'] ?? ($courses[0]['id'] ?? 0));
         $totalCourses = count($courses);
-        $categories = ['Programming', 'Design', 'Marketing', 'Business', 'Science'];
-        require_once __DIR__ . '/../views/admin/admin-courses.php';
+        $categories = ['Commerce', 'Arts', 'Science', 'Programming', 'Competitive'];
+        $flash = Security::getFlash();
+        require_once __DIR__ . '/../views/admin/academics/courses.php';
     }
 
 
     public function adminTests()
     {
-
+        Middleware::requireAdmin();
         $testModel = new TestModel();
-        $tests = $testModel->getAllLiveTests();
-        $totalTests = count($tests);
-
-        $test_id = isset($_GET['test_id']) ? $_GET['test_id'] : null;
-        $questions = [];
-
-        if ($test_id !== null) {
-            $questions = $testModel->getAllQuestions($test_id);
-        }
-        
-        require_once __DIR__ . '/../views/admin/admin-tests.php';
+        $statusFilter = ($_GET['status'] ?? 'Live') === 'Completed' ? 'Completed' : 'Live';
+        $allTests = $testModel->getAllTests();
+        $tests = array_values(array_filter($allTests, fn($t) => ($t['status'] ?? 'Live') === $statusFilter));
+        $questionsByTest = $testModel->getAllQuestionsGrouped();
+        $liveCount = count(array_filter($allTests, fn($t) => ($t['status'] ?? 'Live') === 'Live'));
+        $completedCount = count(array_filter($allTests, fn($t) => ($t['status'] ?? '') === 'Completed'));
+        $flash = Security::getFlash();
+        require_once __DIR__ . '/../views/admin/academics/tests.php';
     }
 
     public function adminResults()
     {
+        Middleware::requireAdmin();
         $testModel = new TestModel();
         $completedTests = $testModel->getAllCompletedTest();
         $totalCompletedTests = count($completedTests);
-        require_once __DIR__ . '/../views/admin/admin-results.php';
+        require_once __DIR__ . '/../views/admin/academics/results.php';
     }
     public function adminResultsByTest()
     {
+        Middleware::requireAdmin();
         $testModel = new TestModel();
         $test_id = isset($_GET['test_id']) ? $_GET['test_id'] : null;
         $user_id = isset($_GET['user_id']) ? $_GET['user_id'] : null;
@@ -65,13 +92,14 @@ class AdminController
 
 
 
-        require_once __DIR__ . '/../views/admin/admin-results-by-test.php';
+        require_once __DIR__ . '/../views/admin/academics/results-by-test.php';
     }
     public function adminEvents()
     {
+        Middleware::requireAdmin();
         $eventModel = new EventModel();
         $events = $eventModel->getAllEvents();
-        require_once __DIR__ . '/../views/admin/admin-events.php';
+        require_once __DIR__ . '/../views/admin/cms/events.php';
     }
     public function addEvent()
     {
@@ -133,9 +161,10 @@ class AdminController
     }
     public function adminNotes()
     {
+        Middleware::requireAdmin();
         $notesModel = new NotesModel();
         $notes = $notesModel->getAllNotes();
-        require_once __DIR__ . '/../views/admin/admin-notes.php';
+        require_once __DIR__ . '/../views/admin/academics/notes.php';
     }
 
     public function adminNotesUpload()

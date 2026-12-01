@@ -23,7 +23,7 @@ class HomeController
         $BlogsModel = new BlogModel();
         $blogs = $BlogsModel->getAllBlogs();
 
-        $this->view('index', ['courses' => $courses , 'events' => $events , 'notes' => $notes , 'blogs' => $blogs]);
+        $this->view('landing/index', ['courses' => $courses , 'events' => $events , 'notes' => $notes , 'blogs' => $blogs]);
     }
     public function tests()
     {
@@ -41,7 +41,7 @@ class HomeController
         $completedTests = $testModel->getAllCompletedTestByUserId($_SESSION['user_id']);
 
 
-        include_once __DIR__ . '/../views/test/select-class.php';
+        include_once __DIR__ . '/../views/student/test/select-class.php';
     }
     public function selectTest()
     {
@@ -62,7 +62,7 @@ class HomeController
             echo "<p>No tests available for this class.</p>";
             return;
         }
-        require_once __DIR__ . '/../views/test/select-testname.php';
+        require_once __DIR__ . '/../views/student/test/select-testname.php';
     }
     public function showSubjectSelect() {
         if (!isset($_SESSION['user_id'])) {
@@ -81,7 +81,7 @@ class HomeController
             echo "<p>No subjects available for this class and test.</p>";
             return;
         }
-        require_once __DIR__ . '/../views/test/select-subject.php';
+        require_once __DIR__ . '/../views/student/test/select-subject.php';
     }
     public function showChapterSelect() {
         if (!isset($_SESSION['user_id'])) {
@@ -105,7 +105,7 @@ class HomeController
             echo "<p>No chapter available for this class, subject, and test.</p>";
             return;
         }
-        require_once __DIR__ . '/../views/test/select-chapter.php';
+        require_once __DIR__ . '/../views/student/test/select-chapter.php';
     }
     public function startTest()
     {
@@ -145,7 +145,7 @@ class HomeController
             $question = $nextQuestion;
             $data['question'] = $question;
             $data['test_id'] = $test_id;
-            require_once __DIR__ . '/../views/test/start-test.php';
+            require_once __DIR__ . '/../views/student/test/start-test.php';
         } else {
             // All questions done — show result
             $result = $testModel->getResult($user_id, $test_id);
@@ -157,7 +157,7 @@ class HomeController
             $allQuestions = $testModel->getAllQuestionsByTestId($test_id);
             $testData = $testModel->getClassTestNameSubjectAndChapterByTestId($test_id);
 
-            require_once __DIR__ . '/../views/test/result.php';
+            require_once __DIR__ . '/../views/student/test/result.php';
         }
     }
 
@@ -170,8 +170,9 @@ class HomeController
     {
         $coursesModel = new CourseModel();
         $courses = $coursesModel->getAllCourses();
+        $enrolledCourseIds = !empty($_SESSION['user_id']) ? $coursesModel->getEnrolledCourseIds((int)$_SESSION['user_id']) : [];
 
-        $this->view('courses', ['courses' => $courses]);
+        $this->view('landing/courses/index', ['courses' => $courses, 'enrolledCourseIds' => $enrolledCourseIds]);
         exit();
     }
 
@@ -180,17 +181,17 @@ class HomeController
         $notesModel = new NotesModel();
         $notes = $notesModel->getAllNotes();
 
-        $this->view('notes', ['notes' => $notes]);
+        $this->view('landing/notes/index', ['notes' => $notes]);
         exit();
     }
     public function courseDetails()
     {
-        if (!isset($_GET['course_id'])) {
+        $courseId = $_GET['course_id'] ?? $_GET['id'] ?? null;
+        if (!$courseId) {
             echo "<p>Course ID is missing.</p>";
             return;
         }
 
-        $courseId = $_GET['course_id'];
         $coursesModel = new CourseModel();
         $course = $coursesModel->getCourseById($courseId);
         
@@ -198,19 +199,26 @@ class HomeController
             echo "<p>Course not found.</p>";
             return;
         }
+        $lessons = $coursesModel->getLessonsByCourseId((int)$courseId);
+        $isEnrolled = !empty($_SESSION['user_id']) && ($coursesModel->isUserEnrolled((int)$_SESSION['user_id'], (int)$courseId) || ($_SESSION['role'] ?? '') === 'admin');
         $nextCourse = null;
         if (!empty($course['next_course_id'])) {
             $nextCourse = $coursesModel->getNextCourseByManualId($course['next_course_id']);
         }
 
-        $this->view('course-details', ['course' => $course, 'nextCourse' => $nextCourse]);
+        $this->view('landing/courses/details', [
+            'course' => $course,
+            'lessons' => $lessons,
+            'isEnrolled' => $isEnrolled,
+            'nextCourse' => $nextCourse,
+        ]);
     }
     public function privacyPolicy()
     {
-        $this->view('privacy-policy');
+        $this->view('policies/privacy-policy');
     }
     public function termsAndConditions()
     {
-        $this->view('term-and-conditions');
+        $this->view('policies/terms');
     }
 }

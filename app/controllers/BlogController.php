@@ -9,11 +9,8 @@ class BlogController {
     }
 
     public function showUploadForm() {
-        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-            header('Location: ?url=home');
-            exit;
-        }
-        require_once __DIR__ . '/../views/admin/admin-blogs.php';
+        Middleware::requireAdmin();
+        require_once __DIR__ . '/../views/admin/cms/blogs.php';
     }
 
     public function handleUpload() {
@@ -45,13 +42,10 @@ class BlogController {
     }
 
     public function showAdminBlogs() {
-        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-            header('Location: ?url=home');
-            exit;
-        }
+        Middleware::requireAdmin();
 
         $blogs = $this->blogModel->getAllBlogs();
-        require_once __DIR__ . '/../views/admin/admin-blogs.php';
+        require_once __DIR__ . '/../views/admin/cms/blogs.php';
     }
 
     public function deleteBlog() {
@@ -105,7 +99,7 @@ class BlogController {
 
     public function showAllBlogs() {
         $blogs = $this->blogModel->getPublishedBlogs();
-        require_once __DIR__ . '/../views/blogs.php';
+        require_once __DIR__ . '/../views/landing/blogs/index.php';
     }
 
     public function viewBlog($slug = null) {
@@ -116,16 +110,16 @@ class BlogController {
         
         if (!$slug) {
             header("HTTP/1.0 404 Not Found");
-            require_once __DIR__ . '/../views/404.php';
+            require_once __DIR__ . '/../views/landing/404.php';
             return;
         }
 
         $blog = $this->blogModel->getBlogBySlug($slug);
         if ($blog) {
-            require_once __DIR__ . '/../views/blog-single.php';
+            require_once __DIR__ . '/../views/landing/blogs/single.php';
         } else {
             header("HTTP/1.0 404 Not Found");
-            require_once __DIR__ . '/../views/404.php';
+            require_once __DIR__ . '/../views/landing/404.php';
         }
     }
 } 

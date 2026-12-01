@@ -9,45 +9,65 @@ class AuthController
 {
      public function showLoginForm()
      {
+          require_once __DIR__ . '/../models/ErpModel.php';
+          $erp = new ErpModel();
+          $classes = $erp->getClasses(true);
+          $subjects = $erp->getSubjects(null, true);
+          $batches = $erp->getActiveBatches();
           include __DIR__ . '/../views/auth/auth.php';
      }
 
      public function showSignupForm()
      {
+          require_once __DIR__ . '/../models/ErpModel.php';
+          $erp = new ErpModel();
+          $classes = $erp->getClasses(true);
+          $subjects = $erp->getSubjects(null, true);
+          $batches = $erp->getActiveBatches();
           include __DIR__ . '/../views/auth/auth.php';
      }
 
      public function handleLogin()
      {
           if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-               $identifier = $_POST['email']; // can be email or number
-               $password = $_POST['password'];
+               $identifier = trim($_POST['email'] ?? ''); // can be email or number
+               $password = $_POST['password'] ?? '';
 
                include_once __DIR__ . '/../../core/database.php';
                $db = new Database();
                $conn = $db->conn;
 
-               $query = "SELECT * FROM users WHERE email = :identifier OR number = :identifier LIMIT 1";
+               $query = "SELECT * FROM users WHERE email = :identifier OR number = :identifier OR username = :identifier LIMIT 1";
                $stmt = $conn->prepare($query);
                $stmt->bindParam(":identifier", $identifier);
                $stmt->execute();
                $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
                if ($user && password_verify($password, $user['password'])) {
+                    session_regenerate_id(true);
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['fname'] = $user['name'];
                     $_SESSION['role'] = $user['role'];
                     $_SESSION['user'] = $user;
 
-                    if ($user['role'] == 'admin') {
+                    if ($user['role'] === 'admin') {
                          echo "admin";
-                         exit;
+                    } elseif ($user['role'] === 'parent') {
+                         echo "parent";
                     } else {
-                         echo "success";
+                         echo "student";
+                    }
+                    exit;
+               } else {
+                    // Check if user has a pending enquiry
+                    $reqStmt = $conn->prepare("SELECT status FROM enquiries WHERE email = :id OR phone = :id OR parent_email = :id OR parent_phone = :id ORDER BY id DESC LIMIT 1");
+                    $reqStmt->execute([':id' => $identifier]);
+                    $req = $reqStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($req && in_array($req['status'], ['new', 'contacted', 'follow_up'], true)) {
+                         echo "Your admission enquiry is under review. Our team will contact you and share your login credentials soon.";
                          exit;
                     }
-               } else {
-                    echo "Invalid username or password";
+                    echo "Invalid username, email, or password";
                }
           } else {
                echo "Invalid request method.";
@@ -57,96 +77,115 @@ class AuthController
      public function handleSignup()
      {
           if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-               $firstName = $_POST['fname'];
-               $lastName = $_POST['lname'];
-               $name = $firstName . ' ' . $lastName;
+               $applicantType = ($_POST['applicant_type'] ?? 'self') === 'parent' ? 'parent' : 'self';
+               $city = trim($_POST['city'] ?? '');
+               $message = trim($_POST['message'] ?? '');
 
-               $email = $_POST['email'];
-               $number = isset($_POST['number']) ? $_POST['number'] : '';
-               $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-               $city = $_POST['city'];
-               $class = $_POST['class'];
-               $course = $_POST['course'];
-               $dob = $_POST['dob'];
-               $role = 'user';
+               $childrenPayload = [];
+               $totalEstimatedFee = 0.0;
 
+               if ($applicantType === 'parent') {
+                    $parentName = trim($_POST['parent_name'] ?? '');
+                    $parentPhone = trim($_POST['parent_phone'] ?? '');
+                    $parentEmail = trim($_POST['parent_email'] ?? '');
+                    $relation = trim($_POST['relation'] ?? 'Parent');
 
-               // ---------------- OTP CHECK START --------------------
+                    if ($parentName === '' || $parentPhone === '') {
+                         echo "Parent name and phone number are required.";
+                         return;
+                    }
 
-               $userOtp = isset($_POST['otp']) ? $_POST['otp'] : '';
-               $sessionOtp = isset($_SESSION['signup_otp']) ? $_SESSION['signup_otp'] : '';
-               $sessionNumber = isset($_SESSION['signup_number']) ? $_SESSION['signup_number'] : '';
+                    $rawChildren = $_POST['children'] ?? [];
+                    foreach ($rawChildren as $ch) {
+                         $cName = trim($ch['name'] ?? '');
+                         if ($cName === '') continue;
+                         $batchIds = array_map('intval', $ch['batch_ids'] ?? []);
+                         $estFee = (float)($ch['estimated_fee'] ?? 0);
+                         $totalEstimatedFee += $estFee;
+                         $childrenPayload[] = [
+                              'name' => $cName,
+                              'dob' => trim($ch['dob'] ?? ''),
+                              'class_id' => (int)($ch['class_id'] ?? 0),
+                              'class_name' => trim($ch['class_name'] ?? ''),
+                              'subjects' => is_array($ch['subjects'] ?? null) ? implode(', ', $ch['subjects']) : trim((string)($ch['subjects'] ?? '')),
+                              'batch_ids' => $batchIds,
+                              'estimated_fee' => $estFee,
+                         ];
+                    }
 
-               if ($userOtp != $sessionOtp) {
-                    echo "Invalid OTP!";
-                    return;
-               }
+                    if (empty($childrenPayload)) {
+                         echo "Please add at least one child's details.";
+                         return;
+                    }
 
-               if ($number != $sessionNumber) {
-                    echo "Phone number mismatch!";
-                    return;
-               }
-               // ---------------- OTP CHECK END --------------------
-
-               if (empty($number)) {
-                    echo "Please provide a phone number.";
-                    return;
-               }
-
-               $date = DateTime::createFromFormat('d/m/Y', $dob);
-               if ($date) {
-                    $dob = $date->format('Y-m-d');
+                    $leadName = $parentName . ' (Parent of ' . $childrenPayload[0]['name'] . ')';
+                    $leadPhone = $parentPhone;
+                    $leadEmail = $parentEmail;
+                    $leadClass = $childrenPayload[0]['class_name'];
                } else {
-                    echo "Invalid date format. Please use DD/MM/YYYY.";
-                    return;
+                    $firstName = trim($_POST['fname'] ?? '');
+                    $lastName = trim($_POST['lname'] ?? '');
+                    $studentName = trim($firstName . ' ' . $lastName);
+                    $studentPhone = trim($_POST['number'] ?? '');
+                    $studentEmail = trim($_POST['email'] ?? '');
+                    $dob = trim($_POST['dob'] ?? '');
+                    $classId = (int)($_POST['class_id'] ?? 0);
+                    $className = trim($_POST['class'] ?? '');
+                    $subjectsArr = $_POST['subjects'] ?? [];
+                    $subjectsStr = is_array($subjectsArr) ? implode(', ', $subjectsArr) : trim((string)$subjectsArr);
+                    $batchIds = array_map('intval', $_POST['batch_ids'] ?? []);
+                    $totalEstimatedFee = (float)($_POST['estimated_fee'] ?? 0);
+
+                    if ($studentName === '' || $studentPhone === '') {
+                         echo "Student name and phone number are required.";
+                         return;
+                    }
+
+                    $childrenPayload[] = [
+                         'name' => $studentName,
+                         'phone' => $studentPhone,
+                         'email' => $studentEmail,
+                         'dob' => $dob,
+                         'class_id' => $classId,
+                         'class_name' => $className,
+                         'subjects' => $subjectsStr,
+                         'batch_ids' => $batchIds,
+                         'estimated_fee' => $totalEstimatedFee,
+                    ];
+
+                    $leadName = $studentName;
+                    $leadPhone = $studentPhone;
+                    $leadEmail = $studentEmail;
+                    $leadClass = $className;
+                    $parentName = null;
+                    $parentPhone = null;
+                    $parentEmail = null;
+                    $relation = null;
                }
 
-               include_once __DIR__ . '/../../core/database.php';
-               $db = new Database();
-               $conn = $db->conn;
+               require_once __DIR__ . '/../models/ErpModel.php';
+               $erp = new ErpModel();
+               $ok = $erp->createEnquiry([
+                    'applicant_type' => $applicantType,
+                    'parent_name' => $parentName ?? null,
+                    'parent_phone' => $parentPhone ?? null,
+                    'parent_email' => $parentEmail ?? null,
+                    'relation' => $relation ?? null,
+                    'name' => $leadName,
+                    'phone' => $leadPhone,
+                    'email' => $leadEmail,
+                    'class_interested' => $leadClass,
+                    'source' => 'registration_page',
+                    'message' => $message . ($city ? " | City: {$city}" : ''),
+                    'children_json' => json_encode($childrenPayload),
+                    'estimated_fee' => $totalEstimatedFee,
+               ]);
 
-               $check = $conn->prepare("SELECT * FROM users WHERE email = :email");
-               $check->bindParam(':email', $email);
-               $check->execute();
-
-               if ($check->rowCount() > 0) {
-                    echo "Email already registered.";
-                    return;
-               }
-
-               $query = "INSERT INTO users (name, email, number, password, city, class, course, dob, role)
-                  VALUES (:name, :email, :number, :password, :city, :class, :course, :dob, :role)";
-
-               $stmt = $conn->prepare($query);
-               $stmt->bindParam(':name', $name);
-               $stmt->bindParam(':email', $email);
-               $stmt->bindParam(':number', $number);
-               $stmt->bindParam(':password', $password);
-               $stmt->bindParam(':city', $city);
-               $stmt->bindParam(':class', $class);
-               $stmt->bindParam(':course', $course);
-               $stmt->bindParam(':dob', $dob);
-               $stmt->bindParam(':role', $role);
-
-               if ($stmt->execute()) {
-                    $userId = $conn->lastInsertId();
-
-                    // 🔐 Auto login after signup
-                    $fetchUser = $conn->prepare("SELECT * FROM users WHERE id = :id");
-                    $fetchUser->bindParam(":id", $userId);
-                    $fetchUser->execute();
-                    $user = $fetchUser->fetch(PDO::FETCH_ASSOC);
-
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['fname'] = $firstName;
-                    $_SESSION['lname'] = $lastName;
-                    $_SESSION['role'] = $user['role'];
-                    $_SESSION['user'] = $user;
-
-                    echo "success";
+               if ($ok) {
+                    echo "pending_approval";
                     exit();
                } else {
-                    echo "Something went wrong. Try again later.";
+                    echo "Something went wrong. Please try again.";
                }
           } else {
                echo "Invalid request method.";
@@ -340,6 +379,7 @@ class AuthController
 
      public function adminDashboard()
      {
+          Middleware::requireAdmin();
           $userModel = new AuthModel();
           $users = $userModel->getAllUsers();
           $totalUsers = count($users);
@@ -357,8 +397,11 @@ class AuthController
           $totalTests = count($tests);
 
 
+          require_once __DIR__ . '/../models/ErpModel.php';
+          $erpStats = (new ErpModel())->getErpStats();
+
           // Single view file me sab pass karo
-          require __DIR__ . '/../views/admin/index.php';
+          require __DIR__ . '/../views/admin/dashboard/index.php';
           exit;
      }
 

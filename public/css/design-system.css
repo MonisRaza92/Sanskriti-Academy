@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Design System Tokens & Global Rules
+   - Large elements: 16px (rounded-xl)
+   - Small elements (buttons, inputs, pills): 9999px (rounded-full)
+   - Zero box-shadow, Zero hard borders, Soft dividers only
+   - Admin-customizable color variables
+   ========================================================================== */
+
+:root {
+    --brand-primary: var(--institute-primary, #e11d48);
+    --brand-secondary: var(--institute-secondary, #0f172a);
+    --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+    --brand-secondary-soft: color-mix(in srgb, var(--brand-secondary) 8%, transparent);
+
+    --surface-bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --surface-muted: #eef1f6;
+    --surface-hover: #e5e9f0;
+
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+    --divider-color: rgba(15, 23, 42, 0.07);
+
+    --radius-xl: 16px;
+    --radius-pill: 9999px;
+
+    --status-success-bg: #dcfce7;
+    --status-success-text: #15803d;
+    --status-warning-bg: #fef3c7;
+    --status-warning-text: #b45309;
+    --status-danger-bg: #fee2e2;
+    --status-danger-text: #b91c1c;
+    --status-info-bg: #e0f2fe;
+    --status-info-text: #0369a1;
+}
+
+/* Global Zero-Shadow, Zero-Hard-Border & Normal Font-Weight Enforcement */
+.ui-modern *:not(i):not([class*="fa-"]) {
+    box-shadow: none !important;
+    font-weight: 400 !important;
+}
+
+.ui-modern .fa-solid,
+.ui-modern .fas {
+    font-weight: 900 !important;
+}
+
+.ui-modern i,
+.ui-modern [class*="fa-"] {
+    box-shadow: none !important;
+}
+
+/* Large Containers: rounded-xl (16px) */
+.ui-card,
+.ui-modern .card,
+.ui-modern .modal-content,
+.ui-modern .alert,
+.ui-modern .table-shell {
+    background-color: var(--card-bg);
+    border: none !important;
+    border-radius: var(--radius-xl) !important;
+}
+
+.ui-modern .card-muted {
+    background-color: var(--surface-muted);
+    border: none !important;
+    border-radius: var(--radius-xl) !important;
+}
+
+/* Small Elements: rounded-full (9999px) */
+.ui-modern .btn,
+.ui-modern .form-control:not(textarea),
+.ui-modern .form-select,
+.ui-modern .badge,
+.ui-modern .nav-pills .nav-link,
+.ui-modern .nav-tabs .nav-link {
+    border-radius: var(--radius-pill) !important;
+    border: none !important;
+}
+
+.ui-modern textarea.form-control {
+    border-radius: var(--radius-xl) !important;
+    border: none !important;
+}
+
+.ui-modern .form-control,
+.ui-modern .form-select {
+    background-color: var(--surface-muted);
+    color: var(--text-primary);
+    padding: 0.6rem 1.15rem;
+    font-size: 0.92rem;
+    transition: background-color 0.2s ease, outline 0.15s ease;
+}
+
+.ui-modern .form-control:focus,
+.ui-modern .form-select:focus {
+    background-color: var(--surface-hover);
+    outline: 2px solid var(--brand-primary-soft);
+}
+
+/* Inputs inside .card-muted blocks: white surface so they stand out clearly */
+.ui-modern .card-muted .form-control,
+.ui-modern .card-muted .form-select {
+    background-color: var(--card-bg) !important;
+}
+
+.ui-modern .card-muted .form-control:focus,
+.ui-modern .card-muted .form-select:focus {
+    background-color: var(--card-bg) !important;
+    outline: 2px solid var(--brand-primary-soft);
+}
+
+/* Buttons */
+.ui-modern .btn {
+    padding: 0.55rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.ui-modern .btn-sm {
+    padding: 0.38rem 0.95rem;
+    font-size: 0.8rem;
+}
+
+.ui-modern .btn-primary {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+.ui-modern .btn-primary:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.ui-modern .btn-soft {
+    background-color: var(--surface-muted);
+    color: var(--text-primary);
+}
+
+.ui-modern .btn-soft:hover {
+    background-color: var(--surface-hover);
+}
+
+.ui-modern .btn-soft-primary {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+}
+
+.ui-modern .btn-soft-danger {
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger-text);
+}
+
+.ui-modern .btn-soft-success {
+    background-color: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+
+.ui-modern .btn-soft-warning {
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning-text);
+}
+
+/* Dividers (Instead of Hard Borders) */
+.ui-divider {
+    height: 1px;
+    background-color: var(--divider-color);
+    border: none;
+    margin: 1rem 0;
+}
+
+.ui-modern .modal-header {
+    border-bottom: 1px solid var(--divider-color) !important;
+    padding: 1.25rem 1.5rem;
+}
+
+.ui-modern .modal-footer {
+    border-top: 1px solid var(--divider-color) !important;
+    padding: 1rem 1.5rem;
+}
+
+/* Soft Badges */
+.ui-modern .badge {
+    padding: 0.4em 0.85em;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.badge-soft-success { background-color: var(--status-success-bg); color: var(--status-success-text); }
+.badge-soft-warning { background-color: var(--status-warning-bg); color: var(--status-warning-text); }
+.badge-soft-danger  { background-color: var(--status-danger-bg);  color: var(--status-danger-text); }
+.badge-soft-info    { background-color: var(--status-info-bg);    color: var(--status-info-text); }
+.badge-soft-muted   { background-color: var(--surface-muted);     color: var(--text-muted); }
+
+/* Tabs as Pills */
+.ui-modern .nav-tabs {
+    border-bottom: none !important;
+    gap: 0.5rem;
+}
+
+.ui-modern .nav-tabs .nav-link {
+    background-color: var(--surface-muted);
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 0.55rem 1.2rem;
+}
+
+.ui-modern .nav-tabs .nav-link.active {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
