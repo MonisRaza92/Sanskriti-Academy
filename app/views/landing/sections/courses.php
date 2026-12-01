@@ -15,7 +15,7 @@
                 <div class="card p-3 h-100 d-flex flex-column justify-content-between">
                     <div>
                         <?php if (!empty($c['thumbnail'])): ?>
-                            <img src="<?= e($c['thumbnail']) ?>" alt="<?= e($c['course_name']) ?>" class="img-fluid mb-3" style="border-radius:12px;height:180px;width:100%;object-fit:cover;">
+                            <img src="<?= e($c['thumbnail']) ?>" alt="<?= e($c['course_name']) ?>" class="img-fluid mb-3 landing-img-lg" style="height:180px;width:100%;object-fit:cover;">
                         <?php endif; ?>
                         <div class="d-flex gap-2 mb-2">
                             <span class="badge badge-soft-info"><?= e($c['class'] ?: 'All') ?></span>

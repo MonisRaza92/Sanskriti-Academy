@@ -61,6 +61,7 @@ $landingSubjects = $erpModel->getSubjects(null, true);
     <?php include __DIR__ . '/sections/navbar.php'; ?>
     <?php include __DIR__ . '/sections/hero.php'; ?>
     <?php include __DIR__ . '/sections/classes-batches.php'; ?>
+    <?php include __DIR__ . '/sections/why-choose-us.php'; ?>
     <?php include __DIR__ . '/sections/about.php'; ?>
     <?php include __DIR__ . '/sections/courses.php'; ?>
     <?php include __DIR__ . '/sections/toppers.php'; ?>

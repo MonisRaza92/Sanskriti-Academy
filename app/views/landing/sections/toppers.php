@@ -10,7 +10,7 @@
         <div class="row g-3 justify-content-center">
             <?php foreach ($landingToppers as $tp): ?>
             <div class="col-md-6 col-lg-3">
-                <div class="card p-4 text-center h-100">
+                <div class="card p-3 p-md-4 text-center h-100">
                     <img src="<?= e($tp['photo'] ?: 'assets/images/Icons/user.webp') ?>" alt="<?= e($tp['student_name']) ?>" class="rounded-circle mx-auto mb-3 object-fit-cover" style="width:76px;height:76px;">
                     <span class="badge badge-soft-warning mx-auto mb-2"><?= e($tp['score']) ?></span>
                     <h6 class="mb-1"><?= e($tp['student_name']) ?></h6>

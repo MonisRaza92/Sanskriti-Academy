@@ -1,8 +1,7 @@
 <?php $enquiryFlash = Security::getFlash(); ?>
-<section class="landing-section pt-2" id="enquiry">
+<section class="landing-section landing-white-band" id="enquiry">
     <div class="container">
-        <div class="card p-4 p-md-5">
-            <div class="row align-items-center g-4">
+        <div class="row align-items-center g-3 g-md-4">
                 <div class="col-lg-5">
                     <span class="badge badge-soft-warning mb-2">Free Counselling</span>
                     <h2 class="section-heading">Request a Call Back</h2>
@@ -16,11 +15,11 @@
                     <a href="?url=signup" class="btn btn-soft btn-sm">Open Full Student / Parent Registration Form</a>
                 </div>
                 <div class="col-lg-7">
-                    <div class="card-muted p-4">
+                    <div class="card-muted p-3 p-md-4">
                         <?php if (!empty($enquiryFlash)): ?>
                             <div class="alert alert-<?= e($enquiryFlash['type']) ?> mb-3"><?= e($enquiryFlash['message']) ?></div>
                         <?php endif; ?>
-                        <form action="?url=submitEnquiry" method="POST" class="row g-3">
+                        <form action="?url=submitEnquiry" method="POST" class="row g-2 g-md-3">
                             <?= Security::csrfField() ?>
                             <div class="col-md-6"><input type="text" name="name" class="form-control bg-white" placeholder="Student / Parent Name *" required></div>
                             <div class="col-md-6"><input type="tel" name="phone" class="form-control bg-white" placeholder="Phone / WhatsApp *" required></div>
@@ -32,7 +31,6 @@
                     </div>
                 </div>
             </div>
-        </div>
     </div>
 </section>
 
@@ -77,8 +75,15 @@
             </div>
         </div>
         <div class="my-4" style="height:1px;background:rgba(255,255,255,0.12);"></div>
-        <div class="text-center small text-white-50">
-            <?= e(setting('footer_copyright', '© ' . date('Y') . ' ' . setting('institute_name', 'Sanskriti Academy') . '. All Rights Reserved.')) ?>
+        <?php
+        $footerCopy = trim((string)setting('footer_copyright', ''));
+        if ($footerCopy === '') {
+            $footerCopy = '© ' . date('Y') . ' ' . setting('institute_name', 'Sanskriti Academy') . '. All Rights Reserved.';
+        }
+        ?>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center text-md-start small text-white-50">
+            <div><?= e($footerCopy) ?></div>
+            <div>Designed &amp; Developed by <a href="https://arzaqinsights.com" target="_blank" rel="noopener noreferrer" style="color:#ffffff;">Arzaq Insights</a></div>
         </div>
     </div>
 </footer>
@@ -86,7 +91,7 @@
 <?php if (setting('whatsapp_enabled', '1') === '1' && setting('whatsapp_number')): ?>
 <a href="https://wa.me/<?= e(preg_replace('/[^0-9]/', '', setting('whatsapp_number'))) ?>" target="_blank"
    title="Chat on WhatsApp"
-   style="position:fixed;bottom:22px;right:22px;z-index:9999;background:#25D366;color:#fff;width:52px;height:52px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;">
+   class="landing-whatsapp-fab">
    <i class="fab fa-whatsapp"></i>
 </a>
 <?php endif; ?>

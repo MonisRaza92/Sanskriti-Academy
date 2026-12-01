@@ -1,3 +1,4 @@
+<?php if (!empty($landingClasses)): ?>
 <section class="landing-section" id="classes">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
@@ -13,7 +14,7 @@
                 $clsSubjects = array_filter($landingSubjects ?? [], fn($s) => (int)$s['class_id'] === (int)$cls['id']);
             ?>
             <div class="col-md-6 col-lg-3">
-                <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+                <div class="card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
                     <div>
                         <span class="badge badge-soft-info mb-2"><?= e($cls['class_name']) ?></span>
                         <p class="text-muted small mb-3"><?= e($cls['description'] ?: 'Structured classroom & test program') ?></p>
@@ -37,3 +38,4 @@
         </div>
     </div>
 </section>
+<?php endif; ?>
