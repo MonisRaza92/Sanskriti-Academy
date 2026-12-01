@@ -33,6 +33,7 @@ $routes = [
     'signupSubmit'        => 'AuthController@handleSignup',
     'logout'              => 'AuthController@logoutUser',
     'sendOtp'             => 'AuthController@sendOtp',
+    'verifyResetOtp'      => 'AuthController@verifyResetOtp',
     'reset-password'      => 'AuthController@resetPassword',
     'forget-password'     => 'AuthController@forgetPassword',
     'forgotPassword'      => 'AuthController@resetPassword',

@@ -198,33 +198,13 @@ class AuthController
      public function forgetPassword()
      {
           if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-               $email = $_POST['email'];
-               $password = $_POST['password'];
-               $confirmPassword = $_POST['confirm_password'];
+               $password = $_POST['password'] ?? '';
+               $confirmPassword = $_POST['confirm_password'] ?? '';
 
-               $userOtp = isset($_POST['otp']) ? $_POST['otp'] : '';
-               $sessionOtp = isset($_SESSION['signup_otp']) ? $_SESSION['signup_otp'] : '';
-               $sessionNumber = isset($_SESSION['signup_number']) ? $_SESSION['signup_number'] : '';
-
-               // OTP Validation
-               if ($userOtp != $sessionOtp) {
-                    echo "Invalid OTP!";
-                    return;
-               }
-
-               // Email or number match check
-               if ($email != $sessionNumber) {
-                    echo "Phone number or email mismatch!";
-                    return;
-               }
-
-               // Password match check
                if ($password !== $confirmPassword) {
                     echo "Passwords do not match!";
                     return;
                }
-
-               // Password length validation
                if (strlen($password) < 6) {
                     echo "Password must be at least 6 characters.";
                     return;
@@ -234,46 +214,153 @@ class AuthController
                $db = new Database();
                $conn = $db->conn;
 
-               $identifier = $email; // Use same value for email or phone
-               $query = "SELECT * FROM users WHERE email = :identifier OR number = :identifier LIMIT 1";
-               $stmt = $conn->prepare($query);
-               $stmt->bindParam(":identifier", $identifier);
-               $stmt->execute();
-               $user = $stmt->fetch(PDO::FETCH_ASSOC);
+               // Verified reset flow (phone or email OTP verified)
+               if (!empty($_SESSION['reset_otp_verified']) && !empty($_SESSION['reset_user_id'])) {
+                    $userId = (int)$_SESSION['reset_user_id'];
+                    $stmt = $conn->prepare("SELECT * FROM users WHERE id = :id LIMIT 1");
+                    $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
+                    $stmt->execute();
+                    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+               } else {
+                    // Legacy fallback
+                    $email = $_POST['email'] ?? '';
+                    $userOtp = $_POST['otp'] ?? '';
+                    $sessionOtp = $_SESSION['signup_otp'] ?? '';
+                    $sessionNumber = $_SESSION['signup_number'] ?? '';
+
+                    if ($userOtp == '' || $userOtp != $sessionOtp) {
+                         echo "Invalid OTP!";
+                         return;
+                    }
+                    if ($email != $sessionNumber) {
+                         echo "Phone number or email mismatch!";
+                         return;
+                    }
+                    $stmt = $conn->prepare("SELECT * FROM users WHERE email = :identifier OR number = :identifier LIMIT 1");
+                    $stmt->bindParam(':identifier', $email);
+                    $stmt->execute();
+                    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+               }
 
                if (!$user) {
-                    echo "User not found! Please Resigter";
+                    echo "User not found!";
                     return;
                }
 
-               // Hash the new password
                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-               // Update password in database
-               $updateQuery = "UPDATE users SET password = :password WHERE id = :id";
-               $updateStmt = $conn->prepare($updateQuery);
-               $updateStmt->bindParam(":password", $hashedPassword);
-               $updateStmt->bindParam(":id", $user['id']);
+               $updateStmt = $conn->prepare("UPDATE users SET password = :password WHERE id = :id");
+               $updateStmt->bindParam(':password', $hashedPassword);
+               $updateStmt->bindParam(':id', $user['id']);
 
                if ($updateStmt->execute()) {
-                    // Clear OTP session
-                    unset($_SESSION['signup_otp']);
-                    unset($_SESSION['signup_number']);
-                    // Auto login
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['user'] = $user;
-                    $_SESSION['role'] = $user['role'] ?? 'user';
-
-                    echo "Password updated successfully. You can now login.";
-                    
+                    unset(
+                         $_SESSION['signup_otp'],
+                         $_SESSION['signup_number'],
+                         $_SESSION['reset_otp'],
+                         $_SESSION['reset_identifier'],
+                         $_SESSION['reset_user_id'],
+                         $_SESSION['reset_otp_verified'],
+                         $_SESSION['reset_otp_sent_at']
+                    );
+                    echo "success";
                } else {
                     echo "Failed to update password. Try again.";
                }
           }
      }
 
+     public function verifyResetOtp()
+     {
+          header('Content-Type: application/json');
+          $userOtp = trim($_POST['otp'] ?? '');
+          $sessionOtp = (string)($_SESSION['reset_otp'] ?? '');
+          $sentAt = (int)($_SESSION['reset_otp_sent_at'] ?? 0);
+
+          if ($sessionOtp === '' || empty($_SESSION['reset_user_id'])) {
+               echo json_encode(['ok' => false, 'message' => 'Please request an OTP first.']);
+               return;
+          }
+          if ($sentAt > 0 && (time() - $sentAt) > 600) {
+               echo json_encode(['ok' => false, 'message' => 'OTP expired. Please resend a new OTP.']);
+               return;
+          }
+          if ($userOtp === '' || !hash_equals($sessionOtp, $userOtp)) {
+               echo json_encode(['ok' => false, 'message' => 'Invalid OTP. Please check and try again.']);
+               return;
+          }
+
+          $_SESSION['reset_otp_verified'] = true;
+          echo json_encode(['ok' => true, 'message' => 'OTP verified! Please enter your new password.']);
+     }
+
      public function sendOtp()
      {
+          $purpose = $_POST['purpose'] ?? 'signup';
+          $authModel = new AuthModel();
+
+          if ($purpose === 'reset') {
+               header('Content-Type: application/json');
+               $identifier = trim($_POST['identifier'] ?? $_POST['number'] ?? '');
+
+               $isEmail = (bool)filter_var($identifier, FILTER_VALIDATE_EMAIL);
+               $isPhone = (bool)preg_match('/^\d{10}$/', $identifier);
+
+               if (!$isEmail && !$isPhone) {
+                    echo json_encode(['ok' => false, 'message' => 'Enter a valid 10-digit phone number or email address.']);
+                    return;
+               }
+
+               $lastSent = (int)($_SESSION['reset_otp_sent_at'] ?? 0);
+               $elapsed = time() - $lastSent;
+               if ($lastSent > 0 && $elapsed < 60) {
+                    $wait = 60 - $elapsed;
+                    echo json_encode(['ok' => false, 'message' => "Please wait {$wait}s before requesting another OTP.", 'wait' => $wait]);
+                    return;
+               }
+
+               include_once __DIR__ . '/../../core/database.php';
+               $db = new Database();
+               $stmt = $db->conn->prepare("SELECT id, name, email, number FROM users WHERE email = :id OR number = :id LIMIT 1");
+               $stmt->bindParam(':id', $identifier);
+               $stmt->execute();
+               $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+               if (!$user) {
+                    echo json_encode(['ok' => false, 'message' => 'No account found with this phone number or email.']);
+                    return;
+               }
+
+               $otp = (string)$authModel->generateOTP();
+               $_SESSION['reset_otp'] = $otp;
+               $_SESSION['reset_identifier'] = $identifier;
+               $_SESSION['reset_user_id'] = (int)$user['id'];
+               $_SESSION['reset_otp_verified'] = false;
+               $_SESSION['reset_otp_sent_at'] = time();
+
+               $inst = function_exists('setting') ? setting('institute_name', 'Sanskriti Academy') : 'Sanskriti Academy';
+               if ($isEmail) {
+                    if (class_exists('Mailer')) {
+                         try {
+                              $mailer = new Mailer();
+                              $body = "<p>Hello " . htmlspecialchars($user['name'] ?? 'User') . ",</p>"
+                                   . "<p>Your password reset OTP for <strong>{$inst}</strong> is: <strong style='font-size:18px;'>{$otp}</strong></p>"
+                                   . "<p>This OTP is valid for 10 minutes. Do not share it with anyone.</p>";
+                              $mailer->sendMail($identifier, "Password Reset OTP - {$inst}", $body);
+                         } catch (Throwable $e) {
+                              error_log("Reset OTP Mail Error: " . $e->getMessage());
+                         }
+                    }
+                    echo json_encode(['ok' => true, 'message' => "OTP sent to your email ({$identifier}).", 'cooldown' => 60]);
+                    return;
+               }
+
+               $message = "Your password reset OTP for {$inst} is {$otp}. Do not share it with anyone.";
+               $smsResponse = $authModel->sendSms($identifier, $otp, $message);
+               error_log("Reset SMS Response: " . $smsResponse);
+               echo json_encode(['ok' => true, 'message' => "OTP sent to your mobile ({$identifier}).", 'cooldown' => 60]);
+               return;
+          }
+
           $number = $_POST['number'] ?? '';
 
           if (strlen($number) != 10) {
@@ -281,7 +368,6 @@ class AuthController
                return;
           }
 
-          $authModel = new AuthModel();
           $otp = $authModel->generateOTP();
 
           $_SESSION['signup_otp'] = $otp;
@@ -291,7 +377,6 @@ class AuthController
 
           $smsResponse = $authModel->sendSms($number, $otp, $message);
 
-          // Debugging SMS API Response
           error_log("SMS Response: " . $smsResponse);
 
           echo "success";
